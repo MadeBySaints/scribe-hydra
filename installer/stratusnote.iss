@@ -6,10 +6,10 @@
 ;   1. npm run desktop:build          (writes release\win-unpacked\)
 ;   2. iscc installer\stratusnote.iss (Inno Setup 6, free: jrsoftware.org)
 ;
-; The output lands in release\StratusNote-0.2.0-setup.exe.
+; The output lands in release\StratusNote-1.0.0-setup.exe.
 
 #define AppName "StratusNote"
-#define AppVersion "0.2.0"
+#define AppVersion "1.0.0"
 #define AppPublisher "Hydra Software"
 #define AppExe "StratusNote.exe"
 #define AppUrl "https://boardhydra.com"
