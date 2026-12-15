@@ -56,7 +56,7 @@ The full list is in [docs/FEATURES.md](docs/FEATURES.md).
 ## Your voice and your privacy
 
 - Your voice is turned into text **on your computer**. Audio never leaves it.
-- The speech model downloads once (about 40 MB for the smallest) and then works offline.
+- The speech model downloads once (from about 40 MB for the smallest; a graphics card is used automatically when available) and then works offline.
 - Only if you choose a hosted clean-up provider (OpenAI, Anthropic or Google Gemini, with your own key) does the
   transcript **text** go to that provider. Choose none, or a local Ollama server, and nothing leaves your computer.
 - No account, no subscription, no telemetry.
