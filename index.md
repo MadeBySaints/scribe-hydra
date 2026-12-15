@@ -3,7 +3,7 @@
 A map of every source file, its job, and where runtime data actually lives. Read
 [`AGENTS.md`](./AGENTS.md) first for rules and commands, and [`wiki.md`](./wiki.md) for behavior and gotchas.
 
-Last updated: **2026-12-08** · App version: **1.1.0**
+Last updated: **2026-12-08** · App version: **1.2.0**
 
 ## Read order for a new session
 
@@ -225,10 +225,10 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | --- | --- |
 | **Directory** | `%APPDATA%\ScribeHydra\models\<host>\<repo path>` |
 | **Owner** | `src/dictation/worker.ts` (`useAsrDiskCache`) + IPC `dictation:model-cache:read/write` in `electron/main.cjs` |
-| **Repos** | `Xenova/whisper-{tiny,base,small,medium}` and `.en` variants; selected by `model.size` + whether the language starts with `en` |
+| **Repos** | `onnx-community/whisper-{tiny,base,small}[.en]`, `whisper-medium-ONNX`, `whisper-large-v3-turbo`; selected by `model.size` + whether the language starts with `en` |
 | **Cache mechanism** | Transformers.js `env.useCustomCache` with a Cache-shaped adapter backed by files |
 | **Hosts allowed** | `huggingface.co`, `hf.co`, `cdn-lfs.huggingface.co` |
-| **Size** | ~40 MB (tiny) to ~800 MB (medium), first use only |
+| **Size** | CPU: ~40 MB (tiny) to ~1 GB (turbo); graphics card: ~115 MB (tiny) to ~720 MB (turbo); first use only |
 | **Reset** | Delete `%APPDATA%\ScribeHydra\models` (settings re-downloads); in-app workspace dictation also caches in Chromium Cache Storage |
 
 ### 4. Windows helper scripts
@@ -267,8 +267,8 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | `scribehydra-backup-YYYY-MM-DD.json` | Settings → Your data → Export | Whole workspace (`format`, `version`, `exportedAt`, `notes`, `settings`) |
 | `dist/` | `npm run build` | Four HTML pages, hashed JS/CSS, the logo and favicons |
 | `release/win-unpacked/` | electron-builder | Packaged runtime + `resources/app.asar` (dist + electron + package.json) |
-| `release/ScribeHydra-1.1.0-portable.exe` | `npm run desktop:build` | Portable app |
-| `release/ScribeHydra-1.1.0-setup.exe` | Inno Setup | Optional installer |
+| `release/ScribeHydra-1.2.0-portable.exe` | `npm run desktop:build` | Portable app |
+| `release/ScribeHydra-1.2.0-setup.exe` | Inno Setup | Optional installer |
 | `ScribeHydra-windows-x64` | GitHub Actions | Portable exe artifact for each push/PR |
 | `release-notes/v<version>.md` | git (tracked) | Release body for that tag |
 
@@ -330,7 +330,7 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 
 | Endpoint | Used for | Config |
 | --- | --- | --- |
-| `https://huggingface.co/Xenova/whisper-{tiny,base,small,medium}[.en]/…` | Model + tokenizer files | Model choice in settings |
+| `https://huggingface.co/onnx-community/whisper-*/…` | Model + tokenizer files | Model choice in settings |
 | `https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/dist/` | ONNX WASM runtime | Transformers.js default |
 | `https://api.openai.com/v1/chat/completions` | OpenAI cleanup | User key |
 | `https://api.anthropic.com/v1/messages` | Anthropic cleanup | User key |

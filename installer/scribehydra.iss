@@ -6,12 +6,12 @@
 ;   1. npm run desktop:build          (writes release\win-unpacked\)
 ;   2. iscc installer\scribehydra.iss (Inno Setup 6, free: jrsoftware.org)
 ;
-; The output lands in release\ScribeHydra-1.1.0-setup.exe.
+; The output lands in release\ScribeHydra-1.2.0-setup.exe.
 
 #define AppName "ScribeHydra"
 ; The release workflow passes the real version with /DAppVersion=<version>.
 #ifndef AppVersion
-  #define AppVersion "1.1.0"
+  #define AppVersion "1.2.0"
 #endif
 #define AppPublisher "Hydra Software"
 #define AppExe "ScribeHydra.exe"

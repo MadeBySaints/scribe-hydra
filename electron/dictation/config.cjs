@@ -15,7 +15,8 @@ const path = require("node:path");
 const { app, safeStorage } = require("electron");
 const { parseHotkey } = require("./keys.cjs");
 
-const MODEL_SIZES = ["tiny", "base", "small", "medium"];
+const MODEL_SIZES = ["tiny", "base", "small", "medium", "turbo"];
+const MODEL_ENGINES = ["auto", "gpu", "cpu"];
 const PROVIDERS = ["none", "openai", "anthropic", "gemini", "ollama", "custom"];
 const INSERT_METHODS = ["auto", "paste", "type"];
 
@@ -46,6 +47,7 @@ function defaults() {
     autoStopMinutes: 5,
     model: {
       size: "tiny",
+      engine: "auto",
       language: "en-US",
       inputDeviceId: "",
     },
@@ -137,6 +139,7 @@ function sanitize(raw) {
   const language = text(merged.model?.language, "en-US", 16).trim() || "en-US";
   config.model = {
     size: MODEL_SIZES.includes(merged.model?.size) ? merged.model.size : "tiny",
+    engine: MODEL_ENGINES.includes(merged.model?.engine) ? merged.model.engine : "auto",
     language: language === "auto" ? "auto" : language,
     inputDeviceId: text(merged.model?.inputDeviceId, "", 300).trim(),
   };
@@ -319,6 +322,7 @@ function describeProvider(cleanup) {
 
 module.exports = {
   MODEL_SIZES,
+  MODEL_ENGINES,
   PROVIDERS,
   DEFAULT_HOTKEY,
   DEFAULT_COMMAND_HOTKEY,

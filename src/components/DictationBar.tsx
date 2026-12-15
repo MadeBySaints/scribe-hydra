@@ -100,7 +100,7 @@ export function DictationBar({
               <p className="dock-transcript">
                 {supported
                   ? local
-                    ? "Speech runs on this device with Whisper. The first use downloads a compact model, then works offline."
+                    ? "Speech runs on this device with Whisper. The first use downloads a model, then works offline."
                     : "Speak naturally. Fillers, false starts and spoken lists are cleaned before they land in the note."
                   : "Speech recognition is not available in this browser. Play the sample to see the cleanup."}
                 <button type="button" className="linkish" onClick={onDemo}>

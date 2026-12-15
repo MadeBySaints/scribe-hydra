@@ -3,7 +3,7 @@
 This is the first file to read in a new session. Read it top to bottom, then open
 [`index.md`](./index.md) for the file/data map and [`wiki.md`](./wiki.md) for the engineering details.
 
-Last updated: **2026-12-08** · App version: **1.1.0**
+Last updated: **2026-12-08** · App version: **1.2.0**
 
 ## What this project is
 

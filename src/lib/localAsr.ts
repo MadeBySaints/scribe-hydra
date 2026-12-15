@@ -1,6 +1,8 @@
 // On-device speech recognition with Whisper, via Transformers.js.
 // Used by the desktop build, where Electron cannot reach a browser speech service.
-// Models download once on first use and are then cached for offline use.
+// It runs on the graphics card (WebGPU) when there is one and falls back to the
+// CPU (WebAssembly). Models download once on first use and are then cached for
+// offline use; the runtime files ship inside the app (public/ort).
 
 type Transcriber = (
   audio: Float32Array,
@@ -8,9 +10,20 @@ type Transcriber = (
 ) => Promise<{ text?: string }>;
 
 export type AsrProgress = (message: string) => void;
-export type ModelSize = "tiny" | "base" | "small" | "medium";
+export type ModelSize = "tiny" | "base" | "small" | "medium" | "turbo";
+/** "auto" uses the graphics card when the machine has a usable one. */
+export type AsrEngine = "auto" | "gpu" | "cpu";
+export type AsrBackend = "webgpu" | "wasm";
 
-export const MODEL_SIZES: ModelSize[] = ["tiny", "base", "small", "medium"];
+export const MODEL_SIZES: ModelSize[] = ["tiny", "base", "small", "medium", "turbo"];
+
+/** What is actually running, so the settings can say so instead of guessing. */
+export interface AsrStatus {
+  backend: AsrBackend;
+  model: string;
+  /** Empty unless the graphics card was wanted but could not be used. */
+  fellBack: string;
+}
 
 /** A Web Cache–shaped store the main process can back with %APPDATA%. */
 export interface AsrDiskCache {
@@ -19,36 +32,70 @@ export interface AsrDiskCache {
 }
 
 let transcriber: Transcriber | null = null;
-let loadedModel = "";
+let loadedKey = "";
 let loading: Promise<Transcriber> | null = null;
 let diskCache: AsrDiskCache | null = null;
+let status: AsrStatus | null = null;
 
 /** Swaps the model file store. Called once by the dictation engine at boot. */
 export function useAsrDiskCache(cache: AsrDiskCache | null): void {
   diskCache = cache;
   transcriber = null;
-  loadedModel = "";
+  loadedKey = "";
   loading = null;
+  status = null;
 }
 
-function modelFor(language: string, size: ModelSize): string {
+/** The engine the loaded model runs on, or null before the first load. */
+export function asrStatus(): AsrStatus | null {
+  return status;
+}
+
+export function modelFor(language: string, size: ModelSize): string {
   // "auto" needs the multilingual model: the .en checkpoints only speak English.
   const english = language !== "auto" && language.startsWith("en");
-  return `Xenova/whisper-${size}${english ? ".en" : ""}`;
+  if (size === "turbo") return "onnx-community/whisper-large-v3-turbo";
+  if (size === "medium") return "onnx-community/whisper-medium-ONNX";
+  return `onnx-community/whisper-${size}${english ? ".en" : ""}`;
+}
+
+/**
+ * File precision per engine. The CPU runs 8-bit files (about 40 MB for tiny).
+ * The graphics card keeps the encoder at full precision for the small models and
+ * uses 4-bit decoders so the download and video memory stay reasonable.
+ */
+function dtypeFor(backend: AsrBackend, size: ModelSize): string | Record<string, string> {
+  if (backend === "wasm") return "q8";
+  if (size === "tiny" || size === "base" || size === "small") {
+    return { encoder_model: "fp32", decoder_model_merged: "q4" };
+  }
+  return { encoder_model: "q4", decoder_model_merged: "q4" };
+}
+
+async function gpuUsable(): Promise<boolean> {
+  try {
+    const gpu = (navigator as unknown as { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu;
+    if (!gpu) return false;
+    return (await gpu.requestAdapter()) !== null;
+  } catch {
+    return false;
+  }
 }
 
 async function loadTranscriber(
   language: string,
   size: ModelSize,
+  engine: AsrEngine,
   onProgress?: AsrProgress,
 ): Promise<Transcriber> {
   const model = modelFor(language, size);
-  if (transcriber && loadedModel === model) return transcriber;
-  if (loading && loadedModel === model) return loading;
+  const key = `${model}|${engine}`;
+  if (transcriber && loadedKey === key) return transcriber;
+  if (loading && loadedKey === key) return loading;
 
-  loadedModel = model;
+  loadedKey = key;
   loading = (async () => {
-    const { pipeline, env } = await import("@xenova/transformers");
+    const { pipeline, env } = await import("@huggingface/transformers");
     env.allowLocalModels = false;
     if (diskCache) {
       env.useBrowserCache = false;
@@ -58,29 +105,49 @@ async function loadTranscriber(
       env.useCustomCache = false;
       env.useBrowserCache = true;
     }
+    // The WebAssembly runtime ships with the app, so nothing is fetched from a CDN.
+    const onnx = env.backends.onnx as unknown as { wasm?: { wasmPaths?: unknown } };
+    if (onnx.wasm) onnx.wasm.wasmPaths = new URL("./ort/", document.baseURI).href;
 
-    const instance = (await pipeline("automatic-speech-recognition", model, {
-      quantized: true,
-      progress_callback: (event: { status?: string; progress?: number }) => {
-        if (!onProgress) return;
-        if (event.status === "progress" && typeof event.progress === "number") {
-          onProgress(`Downloading the on-device speech model · ${Math.round(event.progress)}%`);
-        } else if (event.status === "ready") {
-          onProgress("Speech model ready");
+    const useGpu = engine === "gpu" || (engine === "auto" && (await gpuUsable()));
+    const backends: AsrBackend[] = useGpu ? ["webgpu", "wasm"] : ["wasm"];
+    let fellBack = "";
+    let lastError: unknown = null;
+
+    for (const backend of backends) {
+      try {
+        const instance = (await pipeline("automatic-speech-recognition", model, {
+          device: backend,
+          dtype: dtypeFor(backend, size),
+          progress_callback: (event: { status?: string; progress?: number }) => {
+            if (!onProgress) return;
+            if (event.status === "progress" && typeof event.progress === "number") {
+              onProgress(`Downloading the on-device speech model · ${Math.round(event.progress)}%`);
+            } else if (event.status === "ready") {
+              onProgress("Speech model ready");
+            }
+          },
+        } as never)) as unknown as Transcriber;
+        transcriber = instance;
+        status = { backend, model, fellBack };
+        return instance;
+      } catch (error) {
+        lastError = error;
+        if (backend === "webgpu") {
+          fellBack = error instanceof Error ? error.message : String(error);
         }
-      },
-    })) as unknown as Transcriber;
-
-    transcriber = instance;
-    return instance;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error("The speech model could not be loaded.");
   })();
 
   try {
     return await loading;
   } catch (error) {
     loading = null;
-    loadedModel = "";
+    loadedKey = "";
     transcriber = null;
+    status = null;
     throw error;
   }
 }
@@ -90,8 +157,9 @@ export async function prepareModel(
   language: string,
   size: ModelSize = "tiny",
   onProgress?: AsrProgress,
+  engine: AsrEngine = "auto",
 ): Promise<string> {
-  await loadTranscriber(language, size, onProgress);
+  await loadTranscriber(language, size, engine, onProgress);
   return modelFor(language, size);
 }
 
@@ -116,9 +184,10 @@ export async function transcribeBlob(
   language: string,
   onProgress?: AsrProgress,
   size: ModelSize = "tiny",
+  engine: AsrEngine = "auto",
 ): Promise<string> {
   const audio = await decodeToMono16k(blob);
-  return transcribeAudio(audio, language, onProgress, size);
+  return transcribeAudio(audio, language, onProgress, size, engine);
 }
 
 const SAMPLE_RATE = 16000;
@@ -236,12 +305,15 @@ export async function transcribeAudio(
   language: string,
   onProgress?: AsrProgress,
   size: ModelSize = "tiny",
+  engine: AsrEngine = "auto",
 ): Promise<string> {
-  const instance = await loadTranscriber(language, size, onProgress);
+  const instance = await loadTranscriber(language, size, engine, onProgress);
 
-  const options: Record<string, unknown> = { task: "transcribe" };
-  if (language !== "auto" && !modelFor(language, size).endsWith(".en")) {
-    options.language = language.split("-")[0];
+  // English-only models refuse a task or a language; multilingual ones need them.
+  const options: Record<string, unknown> = {};
+  if (!modelFor(language, size).endsWith(".en")) {
+    options.task = "transcribe";
+    if (language !== "auto") options.language = language.split("-")[0];
   }
 
   // One pass only sees Whisper's ~30 s window. Longer takes are transcribed in

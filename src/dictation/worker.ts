@@ -2,7 +2,7 @@
 // The main process drives it over IPC; nothing here ever leaves the machine.
 
 import { getDictationBridge, type WorkerCommand } from "../lib/dictationBridge";
-import { prepareModel, transcribeBlob, useAsrDiskCache, type ModelSize } from "../lib/localAsr";
+import { asrStatus, modelFor, prepareModel, transcribeBlob, useAsrDiskCache, type AsrEngine, type ModelSize } from "../lib/localAsr";
 
 const bridge = getDictationBridge();
 const PROBE_URL = "https://huggingface.co/scribehydra/selftest/probe.txt";
@@ -19,9 +19,14 @@ let chunks: BlobPart[] = [];
 let cancelled = false;
 let sessionLanguage = "en-US";
 let sessionSize: ModelSize = "tiny";
+let sessionEngine: AsrEngine = "auto";
 
 function asSize(value: unknown): ModelSize {
-  return value === "base" || value === "small" || value === "medium" ? value : "tiny";
+  return value === "base" || value === "small" || value === "medium" || value === "turbo" ? value : "tiny";
+}
+
+function asEngine(value: unknown): AsrEngine {
+  return value === "gpu" || value === "cpu" ? value : "auto";
 }
 
 function asLanguage(value: unknown): string {
@@ -86,11 +91,12 @@ async function openStream(deviceId: string): Promise<MediaStream> {
   }
 }
 
-async function startCapture(language: string, size: ModelSize, deviceId = "") {
+async function startCapture(language: string, size: ModelSize, deviceId = "", engine: AsrEngine = "auto") {
   cancelled = false;
   chunks = [];
   sessionLanguage = language;
   sessionSize = size;
+  sessionEngine = engine;
   if (releaseTimer !== null) {
     window.clearTimeout(releaseTimer);
     releaseTimer = null;
@@ -194,7 +200,7 @@ async function handleCommand(message: WorkerCommand) {
   const { id, command, payload } = message;
   try {
     if (command === "start") {
-      await startCapture(asLanguage(payload.language), asSize(payload.size), asDevice(payload.inputDeviceId));
+      await startCapture(asLanguage(payload.language), asSize(payload.size), asDevice(payload.inputDeviceId), asEngine(payload.engine));
       bridge?.reply({ id, ok: true, result: { recording: true } });
       return;
     }
@@ -208,12 +214,12 @@ async function handleCommand(message: WorkerCommand) {
       let text = "";
       if (blob.size > 0) {
         try {
-          text = await transcribeBlob(blob, sessionLanguage, reportProgress, sessionSize);
+          text = await transcribeBlob(blob, sessionLanguage, reportProgress, sessionSize, sessionEngine);
         } catch (error) {
           // Auto-detect is best-effort: a model that cannot detect falls back
           // to English rather than losing the take.
           if (sessionLanguage !== "auto") throw error;
-          text = await transcribeBlob(blob, "en-US", reportProgress, sessionSize);
+          text = await transcribeBlob(blob, "en-US", reportProgress, sessionSize, sessionEngine);
         }
       }
       bridge?.reply({ id, ok: true, result: { text, bytes: blob.size } });
@@ -232,8 +238,9 @@ async function handleCommand(message: WorkerCommand) {
         asLanguage(payload.language),
         reportProgress,
         asSize(payload.size),
+        asEngine(payload.engine),
       );
-      bridge?.reply({ id, ok: true, result: { text } });
+      bridge?.reply({ id, ok: true, result: { text, engine: asrStatus() } });
       return;
     }
 
@@ -245,8 +252,19 @@ async function handleCommand(message: WorkerCommand) {
     }
 
     if (command === "prepare") {
-      const model = await prepareModel(asLanguage(payload.language), asSize(payload.size), reportProgress);
-      bridge?.reply({ id, ok: true, result: { model } });
+      const model = await prepareModel(asLanguage(payload.language), asSize(payload.size), reportProgress, asEngine(payload.engine));
+      bridge?.reply({ id, ok: true, result: { model, engine: asrStatus() } });
+      return;
+    }
+
+    if (command === "preload") {
+      const language = asLanguage(payload.language);
+      const size = asSize(payload.size);
+      const cached = bridge
+        ? await bridge.cache.read(`https://huggingface.co/${modelFor(language, size)}/resolve/main/config.json`)
+        : null;
+      if (cached) await prepareModel(language, size, undefined, asEngine(payload.engine));
+      bridge?.reply({ id, ok: true, result: { preloaded: Boolean(cached) } });
       return;
     }
 

@@ -45,7 +45,7 @@ export interface DictationConfig {
   clipboardRestore: boolean;
   insertMethod: "auto" | "paste" | "type";
   autoStopMinutes: number;
-  model: { size: string; language: string; inputDeviceId: string };
+  model: { size: string; engine: string; language: string; inputDeviceId: string };
   cleanup: DictationCleanup;
   command: DictationCommand;
   quickNote?: { enabled: boolean; hotkey: string };
@@ -123,7 +123,11 @@ export interface DictationBridge {
   state(): Promise<DictationSnapshot>;
   save(patch: Partial<DictationConfig>): Promise<DictationSnapshot>;
   testProvider(config: DictationConfig): Promise<{ ok: boolean; detail: string }>;
-  downloadModel(payload: { size: string; language: string }): Promise<{ model?: string } | null>;
+  downloadModel(payload: {
+    size: string;
+    language: string;
+    engine?: string;
+  }): Promise<{ model?: string; engine?: { backend: string; fellBack: string } | null } | null>;
   history(): Promise<HistoryEntry[]>;
   clearHistory(): Promise<HistoryEntry[]>;
   insertHistory(text: string): Promise<boolean>;

@@ -8,7 +8,7 @@
   without losing the end.
 - The microphone channel stays open for 30 seconds after a dictation so the next one starts instantly; `Esc` closes it
   immediately.
-- The `medium` Whisper model is the largest available (see [FEATURES.md](FEATURES.md#how-speech-works)).
+- `Medium` and `Turbo` are slow on a CPU and need a graphics card with WebGPU for quick results (see [FEATURES.md](FEATURES.md#how-speech-works)).
 - The browser build uses the browser's speech service instead of on-device Whisper.
 - The app makes no network calls of its own beyond the one-time model download (see
   [DATA-AND-PRIVACY.md](DATA-AND-PRIVACY.md)).
