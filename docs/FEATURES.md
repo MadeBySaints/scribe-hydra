@@ -8,7 +8,7 @@ The full list of what ScribeHydra does. For a short overview, see the [README](.
   to transcribe and paste into whatever window has focus. Double-tap for a hands-free session, tap again to stop, or
   press `Esc` to cancel, including a transcription that is already running.
 - **On-device speech**: Whisper runs locally through [Transformers.js](https://github.com/xenova/transformers.js)
-  (ONNX/WASM). Audio never leaves the machine. The model downloads once (about 40 MB for `tiny`) into
+  (ONNX; WebGPU on your graphics card, WASM on the CPU). Audio never leaves the machine. The model downloads once (from about 40 MB for `tiny`) into
   `%APPDATA%\ScribeHydra\models\` and then works offline.
 - **Optional LLM cleanup**: pluggable, with OpenAI, Anthropic, Google Gemini, Ollama, or any OpenAI-compatible endpoint
   (Together AI, Groq, LM Studio, vLLM). It removes fillers, fixes punctuation and resolves self-corrections
@@ -94,6 +94,10 @@ chose, and only when you enable the LLM pass or click an AI edit in the workspac
 | Desktop (Electron) | Whisper via Transformers.js, WASM, models from Hugging Face | Stays on the machine |
 | Web browser | Web Speech API | Handled by the browser (in Chrome, Google's speech service) |
 
-Model sizes: `tiny` (~40 MB), `base` (~90 MB), `small` (~250 MB), `medium` (~800 MB). Bigger is more accurate and
-slower. The ONNX distribution this app uses does not publish `large-v3-turbo`, so `medium` is the ceiling; it also
-means transcription runs faster than whisper.cpp on the same CPU, at some accuracy cost.
+Model sizes: `tiny`, `base`, `small`, `medium` and `turbo` (large-v3-turbo). Downloads are about 40 / 75 / 240 / 940 /
+1000 MB for the CPU and 115 / 200 / 560 / 650 / 720 MB for a graphics card. Bigger is more accurate.
+
+Speech engine (Settings): Automatic uses the graphics card when WebGPU is available and falls back to the CPU;
+Graphics card and CPU only force one. Measured on an RTX 4060 Ti with a 20-second clip, Turbo took about 1.6 s on the
+graphics card and 33 s on the CPU. The model loads onto the graphics card in the background when the app starts.
+`npm run bench:asr` (see DEVELOPMENT.md) reproduces the comparison.

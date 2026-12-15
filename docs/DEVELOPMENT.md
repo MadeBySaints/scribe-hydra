@@ -23,7 +23,7 @@ npm run desktop:tray   # same, but starts in the tray with no window
 npm run desktop:build
 ```
 
-The portable executable is written to `release/ScribeHydra-1.1.0-portable.exe`. It needs no installer: double-click to
+The portable executable is written to `release/ScribeHydra-1.2.0-portable.exe`. It needs no installer: double-click to
 run; notes, settings and models live in `%APPDATA%\ScribeHydra`.
 
 The optional installer (Start Menu entry, uninstaller, optional startup shortcut) installs per user, so there is no
@@ -33,7 +33,7 @@ administrator prompt:
 npm run desktop:build
 # Inno Setup 6 (free, jrsoftware.org):
 iscc installer\scribehydra.iss
-# -> release\ScribeHydra-1.1.0-setup.exe
+# -> release\ScribeHydra-1.2.0-setup.exe
 ```
 
 ## Releases
@@ -46,6 +46,9 @@ every push and pull request.
 
 `npm run desktop:smoke` checks the workspace window; `npm run dictation:smoke` checks the tray daemon (tray, hotkey
 hook, pill, settings panel, fake-microphone capture, model cache). Both need `npm run build` first.
+
+`npm run bench:asr` runs every model size on the graphics card and the CPU through the real app, using a scratch profile
+(`SCRIBEHYDRA_BENCH_PROFILE`), and prints load and transcribe times. It downloads several GB of models.
 
 ## Project layout
 

@@ -148,6 +148,7 @@ export default function SettingsPanel() {
   const [testing, setTesting] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState("");
+  const [gpuName, setGpuName] = useState<string | null | undefined>(undefined);
   const [tab, setTab] = useState<TabId>("shortcuts");
 
   useEffect(() => {
@@ -178,6 +179,23 @@ export default function SettingsPanel() {
       setDictionaryText(formatPairs(next.config.dictionary, "spoken", "written"));
       setSnippetsText(formatPairs(next.config.snippets, "trigger", "expansion"));
     });
+    (async () => {
+      try {
+        const gpu = (navigator as unknown as {
+          gpu?: { requestAdapter(): Promise<{ info?: { description?: string; vendor?: string; architecture?: string } } | null> };
+        }).gpu;
+        const adapter = gpu ? await gpu.requestAdapter() : null;
+        if (!alive) return;
+        if (!adapter) {
+          setGpuName(null);
+          return;
+        }
+        const info = adapter.info ?? {};
+        setGpuName(info.description || [info.vendor, info.architecture].filter(Boolean).join(" ") || "");
+      } catch {
+        if (alive) setGpuName(null);
+      }
+    })();
     const offProgress = bridge.onModelProgress((update) => setProgress(update.message ?? ""));
 
     return () => {
@@ -315,9 +333,12 @@ export default function SettingsPanel() {
       const result = await bridge.downloadModel({
         size: draft.model.size,
         language: draft.model.language,
+        engine: draft.model.engine,
       });
       setProgress("");
-      setNotice({ tone: "ok", text: `Model ready${result?.model ? ` · ${result.model}` : ""}.` });
+      const ran = result?.engine?.backend === "webgpu" ? "on your graphics card" : result?.engine ? "on the CPU" : "";
+      const fell = result?.engine?.fellBack ? " The graphics card could not be used, so the CPU is running it." : "";
+      setNotice({ tone: "ok", text: `Model ready${result?.model ? ` · ${result.model}` : ""}${ran ? ` · running ${ran}` : ""}.${fell}` });
     } catch (error) {
       setProgress("");
       setNotice({ tone: "error", text: error instanceof Error ? error.message : String(error) });
@@ -347,6 +368,22 @@ export default function SettingsPanel() {
     ? snapshot.keys
     : [{ name: key, vk: 0 }, ...snapshot.keys];
   const modelNote = snapshot.modelSizes.find((size) => size.id === draft.model.size)?.note ?? "";
+  const heavy = draft.model.size === "medium" || draft.model.size === "turbo";
+  const usingGpu = gpuName && draft.model.engine !== "cpu";
+  const engineNote =
+    gpuName === undefined
+      ? "Checking for a graphics card…"
+      : draft.model.engine === "cpu"
+        ? heavy
+          ? "CPU only. This model is slow on a CPU; a smaller one or the graphics card is faster."
+          : "CPU only."
+        : gpuName === null
+          ? heavy
+            ? "No usable graphics card was found, so the CPU is used. This model is slow on a CPU."
+            : "No usable graphics card was found, so the CPU is used."
+          : usingGpu && !heavy
+            ? `Graphics card found${gpuName ? `: ${gpuName}` : ""}. Turbo is the most accurate and runs fast on it.`
+            : `Graphics card found${gpuName ? `: ${gpuName}` : ""}. This model runs fast on it.`;
   const providerId = draft.cleanup.provider;
 
   return (
@@ -568,6 +605,18 @@ export default function SettingsPanel() {
                   ))}
                 </select>
                 <small>{modelNote}</small>
+              </label>
+              <label className="field">
+                <span>Speech engine</span>
+                <select
+                  value={draft.model.engine}
+                  onChange={(event) => patch({ model: { ...draft.model, engine: event.target.value } })}
+                >
+                  <option value="auto">Automatic (graphics card when available)</option>
+                  <option value="gpu">Graphics card</option>
+                  <option value="cpu">CPU only</option>
+                </select>
+                <small>{engineNote}</small>
               </label>
               <label className="field">
                 <span>Language</span>
