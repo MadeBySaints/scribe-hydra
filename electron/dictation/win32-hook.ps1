@@ -1,5 +1,5 @@
 <#
-  StratusNote keyboard watcher.
+  ScribeHydra keyboard watcher.
 
   Installs a WH_KEYBOARD_LL hook and prints one JSON object per line on
   stdout: {"type":"ready"}, then "down"/"up" for the configured hotkey and
@@ -27,7 +27,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
-public static class StratusNoteHook
+public static class ScribeHydraHook
 {
     private delegate IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam);
 
@@ -183,4 +183,4 @@ public static class StratusNoteHook
 }
 '@
 
-[StratusNoteHook]::Run($Vk, ($Ctrl -eq 1), ($Alt -eq 1), ($Shift -eq 1), ($Win -eq 1), ($Swallow -eq 1), ($WatchEscape -eq 1))
+[ScribeHydraHook]::Run($Vk, ($Ctrl -eq 1), ($Alt -eq 1), ($Shift -eq 1), ($Win -eq 1), ($Swallow -eq 1), ($WatchEscape -eq 1))

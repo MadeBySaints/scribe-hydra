@@ -3,6 +3,7 @@ import { downloadBackup, formatBytes } from "../lib/backup";
 import { useStore } from "../lib/store";
 import { isDesktopApp } from "../lib/desktop";
 import { LANGUAGES } from "../lib/languages";
+import { formatShortcut, shortcutFromEvent, shortcutValue } from "../lib/shortcuts";
 import type { Tone } from "../lib/types";
 import { Icon } from "./Icon";
 
@@ -30,6 +31,8 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
   const [trigger, setTrigger] = useState("");
   const [expansion, setExpansion] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
+  const [recordingShortcut, setRecordingShortcut] = useState(false);
+  const [shortcutNote, setShortcutNote] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -39,6 +42,40 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+
+  useEffect(() => {
+    if (!open) {
+      setRecordingShortcut(false);
+      setShortcutNote("");
+    }
+  }, [open]);
+
+  // Recording listens in the capture phase so the chord never reaches the
+  // modal's own Escape handler or the editor underneath.
+  useEffect(() => {
+    if (!open || !recordingShortcut) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.key === "Escape" && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+        setRecordingShortcut(false);
+        setShortcutNote("");
+        return;
+      }
+      const next = shortcutFromEvent(event);
+      if (!next) {
+        setShortcutNote("Add Ctrl, Alt, Shift or Win, or pick a function key.");
+        return;
+      }
+      const value = shortcutValue(next);
+      store.updateSettings({ dictationShortcut: value });
+      setRecordingShortcut(false);
+      setShortcutNote("");
+      onToast(`Dictation shortcut set to ${formatShortcut(value)}.`);
+    };
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [open, recordingShortcut, store, onToast]);
 
   if (!open) return null;
 
@@ -163,8 +200,11 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
 
               <div className="switch-row">
                 <div>
-                  <strong>Hold Ctrl + Space</strong>
-                  <span>Hold to dictate, release to insert. Off means the shortcut toggles instead.</span>
+                  <strong>Hold to dictate</strong>
+                  <span>
+                    Hold {formatShortcut(settings.dictationShortcut)}, release to insert. Off means the shortcut toggles
+                    instead.
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -177,6 +217,29 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
                   <span />
                 </button>
               </div>
+
+              <div className="switch-row">
+                <div>
+                  <strong>Dictation shortcut</strong>
+                  <span>
+                    {recordingShortcut
+                      ? "Press the combination you want, or Esc to cancel."
+                      : "Used while the editor has focus. Click the chord to record a different one."}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className={`shortcut-button${recordingShortcut ? " recording" : ""}`}
+                  aria-label="Change the dictation shortcut"
+                  onClick={() => {
+                    setShortcutNote("");
+                    setRecordingShortcut((current) => !current);
+                  }}
+                >
+                  {recordingShortcut ? "Listening…" : formatShortcut(settings.dictationShortcut)}
+                </button>
+              </div>
+              {shortcutNote ? <p className="shortcut-note">{shortcutNote}</p> : null}
 
               <div className="settings-note">
                 <Icon name="mic" size={15} />
@@ -203,7 +266,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
                     <dd>Open or close the tools panel</dd>
                   </div>
                   <div>
-                    <dt>Ctrl + Space</dt>
+                    <dt>{formatShortcut(settings.dictationShortcut)}</dt>
                     <dd>Dictate into the note</dd>
                   </div>
                   <div>
@@ -221,7 +284,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
                     <button
                       type="button"
                       className="linkish"
-                      onClick={() => void window.stratusnoteDictation?.openSettings?.()}
+                      onClick={() => void window.scribehydraDictation?.openSettings?.()}
                     >
                       Open dictation settings
                     </button>
@@ -234,7 +297,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
               <div className="settings-note free-note">
                 <Icon name="sparkle" size={15} />
                 <span>
-                  StratusNote is free, and it stays free: unlimited dictation, notes, meetings, dictionary words and
+                  ScribeHydra is free, and it stays free: unlimited dictation, notes, meetings, dictionary words and
                   snippets. No account, no card.
                 </span>
               </div>

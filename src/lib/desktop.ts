@@ -32,12 +32,12 @@ export interface DesktopBridge {
 
 declare global {
   interface Window {
-    stratusnote?: DesktopBridge;
+    scribehydra?: DesktopBridge;
   }
 }
 
 export function isDesktopApp(): boolean {
-  return Boolean(window.stratusnote?.desktop);
+  return Boolean(window.scribehydra?.desktop);
 }
 
 export function isLocalEngineForced(): boolean {
