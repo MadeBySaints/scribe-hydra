@@ -37,6 +37,8 @@ export interface Settings {
   tone: Tone;
   autoClean: boolean;
   holdToDictate: boolean;
+  /** Accelerator for in-app dictation, e.g. "Ctrl+Space". */
+  dictationShortcut: string;
   dictionary: DictionaryEntry[];
   snippets: Snippet[];
 }

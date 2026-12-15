@@ -1,5 +1,6 @@
 import { formatDuration } from "../lib/cleanup";
 import { useLocalSpeech } from "../lib/desktop";
+import { formatShortcut } from "../lib/shortcuts";
 import { LANGUAGES } from "../lib/languages";
 import type { DictationMode } from "../hooks/useDictation";
 import { Icon } from "./Icon";
@@ -14,6 +15,7 @@ interface DictationBarProps {
   supported: boolean;
   language: string;
   holdToDictate: boolean;
+  shortcut: string;
   onToggle: () => void;
   onDemo: () => void;
   onLanguage: (code: string) => void;
@@ -29,6 +31,7 @@ export function DictationBar({
   supported,
   language,
   holdToDictate,
+  shortcut,
   onToggle,
   onDemo,
   onLanguage,
@@ -87,7 +90,11 @@ export function DictationBar({
           ) : (
             <>
               <div className="dock-live">
-                <strong>{holdToDictate ? "Hold Ctrl + Space to dictate" : "Press the mic to dictate"}</strong>
+                <strong>
+                  {holdToDictate
+                    ? `Hold ${formatShortcut(shortcut)} to dictate`
+                    : `Press ${formatShortcut(shortcut)} or the mic to dictate`}
+                </strong>
                 <span className="dock-hint">or click the mic</span>
               </div>
               <p className="dock-transcript">

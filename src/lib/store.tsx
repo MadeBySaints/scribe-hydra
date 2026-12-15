@@ -70,6 +70,7 @@ const defaultSettings: Settings = {
   tone: "neutral",
   autoClean: true,
   holdToDictate: true,
+  dictationShortcut: "Ctrl+Space",
   dictionary: [
     { id: "dict-1", spoken: "stratus note", written: "StratusNote", enabled: true },
     { id: "dict-2", spoken: "board hydra", written: "BoardHydra", enabled: true },
