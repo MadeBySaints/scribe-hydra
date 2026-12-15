@@ -4,8 +4,8 @@ import { seedNotes } from "./sample";
 import { meetingTemplate } from "./templates";
 import type { DictionaryEntry, Note, NoteKind, Settings, Snippet } from "./types";
 
-const STORAGE_KEY = "stratusnote.v1";
-const HISTORY_KEY = "stratusnote.history.v1";
+const STORAGE_KEY = "scribehydra.v1";
+const HISTORY_KEY = "scribehydra.history.v1";
 /** Body snapshots kept per note, so undo survives a reload without eating storage. */
 const HISTORY_LIMIT = 12;
 
@@ -70,15 +70,16 @@ const defaultSettings: Settings = {
   tone: "neutral",
   autoClean: true,
   holdToDictate: true,
+  dictationShortcut: "Ctrl+Space",
   dictionary: [
-    { id: "dict-1", spoken: "stratus note", written: "StratusNote", enabled: true },
+    { id: "dict-1", spoken: "scribe hydra", written: "ScribeHydra", enabled: true },
     { id: "dict-2", spoken: "board hydra", written: "BoardHydra", enabled: true },
   ],
   snippets: [
     {
       id: "snip-1",
       trigger: "my signature",
-      expansion: "Thanks,\nChris\nStratusNote",
+      expansion: "Thanks,\nYour name",
     },
   ],
 };
@@ -208,7 +209,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Storage is full or blocked. The session keeps working in memory, but the
       // user has to know before they close the app and lose it.
       setStorageError(
-        "StratusNote could not save to this device — storage is full or blocked. Export a backup from Settings → Your data now, then remove something to free space.",
+        "ScribeHydra could not save to this device — storage is full or blocked. Export a backup from Settings → Your data now, then remove something to free space.",
       );
     }
   }, [notes, settings]);
@@ -430,7 +431,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () =>
       JSON.stringify(
         {
-          format: "stratusnote-workspace",
+          format: "scribehydra-workspace",
           version: 2,
           exportedAt: new Date().toISOString(),
           notes: notesRef.current,
@@ -450,7 +451,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       return { ok: false, detail: "That file is not valid JSON." };
     }
     const incoming = migrateNotes((parsed as { notes?: unknown }).notes);
-    if (!incoming) return { ok: false, detail: "That file does not look like a StratusNote backup." };
+    if (!incoming) return { ok: false, detail: "That file does not look like a ScribeHydra backup." };
     setState((current) => {
       // The backup wins for notes it contains; notes created here since the
       // backup are kept rather than silently dropped.

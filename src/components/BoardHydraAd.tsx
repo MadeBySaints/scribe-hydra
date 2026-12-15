@@ -12,7 +12,7 @@ function BoardHydraMark({ size = 18 }: { size?: number }) {
 
 export function BoardHydraAd() {
   return (
-    <aside className="ad-card" aria-label="From the maker of StratusNote">
+    <aside className="ad-card" aria-label="From the maker of ScribeHydra">
       <div className="ad-head">
         <span className="ad-mark">
           <BoardHydraMark />

@@ -1,5 +1,5 @@
 <#
-  StratusNote text insertion helper.
+  ScribeHydra text insertion helper.
 
   Called by electron/dictation/insert.cjs after the main process has put the
   transcript on the clipboard. Sends Ctrl+V with SendInput, checks whether the
@@ -25,7 +25,7 @@ Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
 
-public static class StratusNoteInput
+public static class ScribeHydraInput
 {
     [StructLayout(LayoutKind.Sequential)]
     private struct KEYBDINPUT
@@ -153,14 +153,14 @@ public static class StratusNoteInput
 '@
 
 if ($Probe) {
-  $size = [StratusNoteInput]::InputSize()
+  $size = [ScribeHydraInput]::InputSize()
   $expected = if ([IntPtr]::Size -eq 8) { 40 } else { 28 }
   Write-Output (ConvertTo-Json -Compress -InputObject @{ probe = $true; inputSize = $size; expected = $expected; ok = ($size -eq $expected) })
   exit 0
 }
 
 if ($Mode -eq "copy") {
-  Write-Output (ConvertTo-Json -Compress -InputObject @{ mode = "copy"; ok = [StratusNoteInput]::SendCtrlC(); error = [StratusNoteInput]::LastError })
+  Write-Output (ConvertTo-Json -Compress -InputObject @{ mode = "copy"; ok = [ScribeHydraInput]::SendCtrlC(); error = [ScribeHydraInput]::LastError })
   exit 0
 }
 
@@ -202,7 +202,7 @@ if ($resolved -eq "auto") {
 
 $pasted = $false
 if ($resolved -eq "paste") {
-  $pasted = [StratusNoteInput]::SendCtrlV()
+  $pasted = [ScribeHydraInput]::SendCtrlV()
   Start-Sleep -Milliseconds 140
 
   # Verify the paste landed when the focused control exposes its value. A
@@ -229,11 +229,11 @@ if ($resolved -eq "paste") {
 
 $typed = $false
 if ($resolved -eq "type") {
-  $typed = [StratusNoteInput]::TypeText($text)
+  $typed = [ScribeHydraInput]::TypeText($text)
 }
 
 $ok = $pasted -or $typed
-$errorCode = [StratusNoteInput]::LastError
+$errorCode = [ScribeHydraInput]::LastError
 $reason = ""
 if (-not $ok) {
   $reason = if ($errorCode -ne 0) { "Paste failed (error $errorCode)" } else { "Paste failed (no error code)" }

@@ -31,11 +31,11 @@ const { startWatcher } = require("./dictation/hotkey.cjs");
 const { History } = require("./dictation/history.cjs");
 const { cleanText, rewriteSelection, testProvider } = require("./dictation/llm.cjs");
 
-const smokeMode = process.env.STRATUSNOTE_SMOKE;
+const smokeMode = process.env.SCRIBEHYDRA_SMOKE;
 const isSmokeTest = smokeMode === "1";
 const isDictationSmoke = smokeMode === "dictation";
 const devServerUrl = process.env.VITE_DEV_SERVER_URL;
-const trayOnly = process.argv.includes("--tray") || process.env.STRATUSNOTE_TRAY_ONLY === "1" || isDictationSmoke;
+const trayOnly = process.argv.includes("--tray") || process.env.SCRIBEHYDRA_TRAY_ONLY === "1" || isDictationSmoke;
 const preloadPath = path.join(__dirname, "preload.cjs");
 
 const MODEL_NOTES = {
@@ -45,7 +45,7 @@ const MODEL_NOTES = {
   medium: "About 800 MB · best accuracy, slowest",
 };
 
-app.setName("StratusNote");
+app.setName("ScribeHydra");
 
 // The pill plays the mic-ready chime with no click to unlock Chromium's audio.
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
@@ -136,7 +136,7 @@ function createWorkspaceWindow() {
     minHeight: 640,
     show: false,
     backgroundColor: "#0d0b14",
-    title: "StratusNote",
+    title: "ScribeHydra",
     icon: path.join(__dirname, "assets", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
@@ -207,7 +207,7 @@ function openSettings() {
     minHeight: 600,
     show: false,
     backgroundColor: "#0d0b14",
-    title: "StratusNote dictation settings",
+    title: "ScribeHydra dictation settings",
     icon: path.join(__dirname, "assets", "icon.png"),
     autoHideMenuBar: true,
     webPreferences: {
@@ -293,7 +293,7 @@ function refreshTray() {
     : "Command mode off";
 
   tray.setToolTip(
-    config.enabled ? `StratusNote dictation — ${config.hotkey}` : "StratusNote dictation is off",
+    config.enabled ? `ScribeHydra dictation — ${config.hotkey}` : "ScribeHydra dictation is off",
   );
 
   const menu = Menu.buildFromTemplate([
@@ -308,7 +308,7 @@ function refreshTray() {
     { label: commandLabel, enabled: false },
     ...(hookState.error ? [{ label: hookState.error.slice(0, 80), enabled: false }] : []),
     { type: "separator" },
-    { label: "Open StratusNote", click: () => showWorkspace() },
+    { label: "Open ScribeHydra", click: () => showWorkspace() },
     {
       label: `Quick note (${config.quickNote?.hotkey ?? "Ctrl+Alt+N"})`,
       click: () => showQuickNote(),
@@ -323,7 +323,7 @@ function refreshTray() {
       click: (item) => updateConfig({ launchAtLogin: item.checked }),
     },
     { type: "separator" },
-    { label: "About StratusNote", click: () => showAbout() },
+    { label: "About ScribeHydra", click: () => showAbout() },
     {
       label: "Open logs",
       click: () => {
@@ -352,8 +352,8 @@ function showAbout() {
   const provider = describeProvider(config.cleanup);
   dialog.showMessageBox({
     type: "info",
-    title: "About StratusNote",
-    message: "StratusNote",
+    title: "About ScribeHydra",
+    message: "ScribeHydra",
     detail: [
       `Version ${app.getVersion()}`,
       "",
@@ -736,7 +736,7 @@ function repeatedPhrases(text) {
  * microphone open for a minute and a half.
  */
 async function transcribeSample(file) {
-  const expected = String(process.env.STRATUSNOTE_ASR_EXPECT ?? "")
+  const expected = String(process.env.SCRIBEHYDRA_ASR_EXPECT ?? "")
     .split(",")
     .map((word) => word.trim().toLowerCase())
     .filter(Boolean);
@@ -769,8 +769,8 @@ async function runDictationSmoke() {
 
   try {
     result.worker = await worker.request("selftest", {}, 30000);
-    if (process.env.STRATUSNOTE_ASR_AUDIO) {
-      result.longAsr = await transcribeSample(process.env.STRATUSNOTE_ASR_AUDIO);
+    if (process.env.SCRIBEHYDRA_ASR_AUDIO) {
+      result.longAsr = await transcribeSample(process.env.SCRIBEHYDRA_ASR_AUDIO);
     }
     await pill.ensure();
     result.pill = Boolean(pill.window && !pill.window.isDestroyed());
@@ -823,8 +823,8 @@ function runSmokeTest(window) {
     setTimeout(async () => {
       try {
         const result = await window.webContents.executeJavaScript(`({
-          desktop: Boolean(window.stratusnote && window.stratusnote.desktop),
-          platform: window.stratusnote && window.stratusnote.platform,
+          desktop: Boolean(window.scribehydra && window.scribehydra.desktop),
+          platform: window.scribehydra && window.scribehydra.platform,
           workspace: Boolean(document.querySelector(".app")),
           title: document.querySelector(".editor-title") ? document.querySelector(".editor-title").value : null,
           mic: Boolean(document.querySelector(".mic-btn"))
@@ -841,7 +841,7 @@ function runSmokeTest(window) {
 
 function bootstrap() {
   Menu.setApplicationMenu(null);
-  app.setAppUserModelId("com.stratusnote.desktop");
+  app.setAppUserModelId("dev.hydrasoftware.scribehydra");
 
   session.defaultSession.setPermissionRequestHandler((_contents, permission, callback) => {
     callback(permission === "media" || permission === "clipboard-sanitized-write");

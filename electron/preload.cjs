@@ -8,7 +8,7 @@ function subscribe(channel, callback) {
 
 // The workspace window: environment plus the workspace-only channels (tray
 // "send to note", the AI edit pass and the crash log folder).
-contextBridge.exposeInMainWorld("stratusnote", {
+contextBridge.exposeInMainWorld("scribehydra", {
   desktop: true,
   platform: process.platform,
   electron: process.versions.electron,
@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld("stratusnote", {
 
 // Used by the hidden dictation engine, the floating pill and the settings
 // window. Every channel is fixed here; the renderers cannot reach ipcRenderer.
-contextBridge.exposeInMainWorld("stratusnoteDictation", {
+contextBridge.exposeInMainWorld("scribehydraDictation", {
   desktop: true,
   state: () => ipcRenderer.invoke("dictation:state"),
   save: (patch) => ipcRenderer.invoke("dictation:config:save", patch),

@@ -387,7 +387,7 @@ export function useDictation({ lang, onCommit, onError }: Options) {
     } catch {
       pendingStartRef.current = false;
       errorRef.current(
-        "Microphone access was blocked. Allow StratusNote in your system privacy settings and try again.",
+        "Microphone access was blocked. Allow ScribeHydra in your system privacy settings and try again.",
       );
     }
   }, [clearTimer, resetLocal]);

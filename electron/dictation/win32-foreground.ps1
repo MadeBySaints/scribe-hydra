@@ -1,5 +1,5 @@
 <#
-  StratusNote foreground-app helper.
+  ScribeHydra foreground-app helper.
 
   Prints one JSON line describing the window that has focus:
     {"process":"outlook","title":"Re: launch plan"}
@@ -15,7 +15,7 @@ using System;
 using System.Text;
 using System.Runtime.InteropServices;
 
-public static class StratusNoteForeground
+public static class ScribeHydraForeground
 {
     [DllImport("user32.dll")]
     public static extern IntPtr GetForegroundWindow();
@@ -28,11 +28,11 @@ public static class StratusNoteForeground
 }
 '@
 
-$handle = [StratusNoteForeground]::GetForegroundWindow()
+$handle = [ScribeHydraForeground]::GetForegroundWindow()
 $title = New-Object System.Text.StringBuilder 512
-[void][StratusNoteForeground]::GetWindowText($handle, $title, 512)
+[void][ScribeHydraForeground]::GetWindowText($handle, $title, 512)
 $processId = 0
-[void][StratusNoteForeground]::GetWindowThreadProcessId($handle, [ref]$processId)
+[void][ScribeHydraForeground]::GetWindowThreadProcessId($handle, [ref]$processId)
 
 $name = ""
 if ($processId -gt 0) {
