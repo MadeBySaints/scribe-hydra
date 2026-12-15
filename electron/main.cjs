@@ -17,6 +17,7 @@ const path = require("node:path");
 const { KEY_LIST } = require("./dictation/keys.cjs");
 const {
   MODEL_SIZES,
+  MODEL_ENGINES,
   configPath,
   describeProvider,
   loadConfig,
@@ -39,10 +40,11 @@ const trayOnly = process.argv.includes("--tray") || process.env.SCRIBEHYDRA_TRAY
 const preloadPath = path.join(__dirname, "preload.cjs");
 
 const MODEL_NOTES = {
-  tiny: "About 40 MB · fastest, fine for clear speech",
-  base: "About 90 MB · a little more accurate",
-  small: "About 250 MB · good accuracy, slower",
-  medium: "About 800 MB · best accuracy, slowest",
+  tiny: "About 40 MB on the CPU, 115 MB on a graphics card · fastest, fine for clear speech",
+  base: "About 75 MB on the CPU, 200 MB on a graphics card · a little more accurate",
+  small: "About 240 MB on the CPU, 560 MB on a graphics card · good accuracy",
+  medium: "About 940 MB on the CPU, 650 MB on a graphics card · very accurate, best with a graphics card",
+  turbo: "About 1 GB on the CPU, 720 MB on a graphics card · near-best accuracy, fast on a graphics card",
 };
 
 app.setName("ScribeHydra");
@@ -359,7 +361,7 @@ function showAbout() {
       "",
       "System-wide dictation with on-device Whisper.",
       `Hotkey: ${config.hotkey}`,
-      `Speech model: whisper-${config.model.size}${config.model.language.startsWith("en") ? ".en" : ""}`,
+      `Speech model: ${config.model.size === "turbo" ? "whisper-large-v3-turbo" : `whisper-${config.model.size}${config.model.language.startsWith("en") && config.model.size !== "medium" ? ".en" : ""}`}`,
       `Cleanup: ${config.cleanup.enabled ? provider.label : "deterministic only"}`,
       "",
       `Config: ${configPath()}`,
@@ -381,7 +383,7 @@ function snapshot() {
     keys: KEY_LIST,
     modelSizes: MODEL_SIZES.map((size) => ({
       id: size,
-      label: `whisper-${size}${config.model.language.startsWith("en") ? ".en" : ""}`,
+      label: size === "turbo" ? "whisper-large-v3-turbo" : `whisper-${size}${config.model.language.startsWith("en") && size !== "medium" ? ".en" : ""}`,
       note: MODEL_NOTES[size] ?? "",
     })),
     paths: { config: configPath(), models: modelsDir(), history: path.join(app.getPath("userData"), "history.json") },
@@ -404,6 +406,12 @@ function pushConfig() {
   refreshTray();
 }
 
+function preloadSpeechModel() {
+  if (!worker || !config.enabled) return;
+  const { size, language, engine } = config.model;
+  worker.request("preload", { size, language, engine }, 300000).catch(() => {});
+}
+
 function updateConfig(patch) {
   const previous = config;
   config = saveConfig(patch ?? {});
@@ -423,6 +431,14 @@ function updateConfig(patch) {
   applyLoginItem();
   registerQuickNote();
   pushConfig();
+  if (
+    config.model.size !== previous.model.size ||
+    config.model.engine !== previous.model.engine ||
+    config.model.language !== previous.model.language ||
+    config.enabled !== previous.enabled
+  ) {
+    preloadSpeechModel();
+  }
   return config;
 }
 
@@ -586,7 +602,8 @@ function registerIpc() {
   ipcMain.handle("dictation:model:download", async (_event, payload) => {
     const size = MODEL_SIZES.includes(payload?.size) ? payload.size : config.model.size;
     const language = typeof payload?.language === "string" ? payload.language : config.model.language;
-    return worker.request("prepare", { size, language }, 1800000);
+    const engine = MODEL_ENGINES.includes(payload?.engine) ? payload.engine : config.model.engine;
+    return worker.request("prepare", { size, language, engine }, 1800000);
   });
 
   ipcMain.handle("dictation:model-cache:read", (_event, url) => {
@@ -740,12 +757,25 @@ async function transcribeSample(file) {
     .split(",")
     .map((word) => word.trim().toLowerCase())
     .filter(Boolean);
+  // SCRIBEHYDRA_ASR_SIZE and SCRIBEHYDRA_ASR_ENGINE pick the model and the engine,
+  // so scripts/asr-benchmark.mjs can time every combination.
+  const size = MODEL_SIZES.includes(process.env.SCRIBEHYDRA_ASR_SIZE) ? process.env.SCRIBEHYDRA_ASR_SIZE : "tiny";
+  const engine = MODEL_ENGINES.includes(process.env.SCRIBEHYDRA_ASR_ENGINE) ? process.env.SCRIBEHYDRA_ASR_ENGINE : "auto";
+  const language = process.env.SCRIBEHYDRA_ASR_LANGUAGE || "en-US";
   const startedAt = Date.now();
-  const reply = await worker.request("transcribe", { bytes: fs.readFileSync(file) }, 900000);
+  const prepared = await worker.request("prepare", { size, language, engine }, 1800000);
+  const loadMs = Date.now() - startedAt;
+  const transcribeStart = Date.now();
+  const reply = await worker.request("transcribe", { bytes: fs.readFileSync(file), size, language, engine }, 900000);
+  const transcribeMs = Date.now() - transcribeStart;
   const text = String(reply?.text ?? "");
   const lower = text.toLowerCase();
   return {
     seconds: Math.round((Date.now() - startedAt) / 1000),
+    size,
+    engine: reply?.engine ?? prepared?.engine ?? null,
+    loadMs,
+    transcribeMs,
     missing: expected.filter((word) => !lower.includes(word)),
     repeated: repeatedPhrases(text),
     text,
@@ -890,6 +920,7 @@ function bootstrap() {
 
   registerIpc();
   restartWatcher();
+  if (!isSmokeTest && !isDictationSmoke) setTimeout(preloadSpeechModel, 2000);
   applyLoginItem();
   registerQuickNote();
   refreshTray();

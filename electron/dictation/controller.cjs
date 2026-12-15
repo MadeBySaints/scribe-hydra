@@ -114,6 +114,7 @@ class DictationController {
       await this.worker.request("start", {
         language: config.model?.language ?? "en-US",
         size: config.model?.size ?? "tiny",
+        engine: config.model?.engine ?? "auto",
         inputDeviceId: config.model?.inputDeviceId ?? "",
       });
     } catch (error) {

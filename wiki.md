@@ -3,7 +3,7 @@
 Deep notes on how the app behaves, where data lives, and what to check after a change. Read
 [`AGENTS.md`](./AGENTS.md) for rules/commands and [`index.md`](./index.md) for the path map first.
 
-Last updated: **2026-12-08** · App version: **1.1.0** · Electron **45.5.0** · electron-builder **26.18.0**
+Last updated: **2026-12-08** · App version: **1.2.0** · Electron **45.5.0** · electron-builder **26.18.0**
 
 ## 1. Product shape
 
@@ -279,7 +279,7 @@ one does not change the other.
 | | |
 | --- | --- |
 | Library | `@xenova/transformers` 2.17.2 (Transformers.js), WASM backend |
-| Models | `Xenova/whisper-{tiny,base,small,medium}` plus `.en` variants when the language starts with `en` |
+| Models | `onnx-community/whisper-{tiny,base,small}[.en]`, `whisper-medium-ONNX` and `whisper-large-v3-turbo` (multilingual only), run by `@huggingface/transformers` on the graphics card (WebGPU) or CPU (WASM) |
 | Size choice | `config.model.size` (tray daemon) or the default `tiny` (workspace) |
 | Source | Hugging Face; WASM from jsDelivr |
 | Cache | Tray dictation engine: `env.useCustomCache` + file cache in `%APPDATA%\ScribeHydra\models`; workspace page and web build: `env.useBrowserCache` (Chromium Cache Storage) |
@@ -297,11 +297,11 @@ Progress messages: `Downloading the on-device speech model · N%`, `Speech model
 
 **Constraints**
 
-- First use needs internet: ~40 MB (`tiny`), ~90 MB (`base`), ~250 MB (`small`), ~800 MB (`medium`). Later uses are
+- First use needs internet: CPU ~40 / 75 / 240 / 940 / 1000 MB (tiny/base/small/medium/turbo); graphics card ~115 / 200 / 560 / 650 / 720 MB. Later uses are
   offline and cached across launches.
 - `prepareModel(language, size, onProgress)` loads/downloads without transcribing; the settings panel's "Download model"
   button and the smoke test use it.
-- The ONNX distribution used here has no `large-v3-turbo`; `medium` is the ceiling.
+- `turbo` (large-v3-turbo) is the top model. On a graphics card (WebGPU) it runs about 20x faster than on the CPU; the app preloads an already-downloaded model at start and when model settings change.
 - Whisper's decoder only sees about 30 seconds at a time, so `transcribeAudio` splits longer audio into 25-second
   windows with a 12-second overlap (`chunkAudio`) and stitches the transcripts with `mergeTranscripts`. The default
   five-minute hands-free limit is 23 windows. The overlap is long on purpose: a cut inside a word can make Whisper skip
@@ -470,11 +470,11 @@ actions). `llmStatus`/`llmEdit` return only a provider label and text — never 
 }
 ```
 
-- Portable artifact: `release/ScribeHydra-1.1.0-portable.exe`, ~106 MB.
+- Portable artifact: `release/ScribeHydra-1.2.0-portable.exe`, ~190 MB.
 - Unpacked runtime: `release/win-unpacked/` (~359 MB); asar contains only `dist/`, `electron/`, `package.json` —
   including the four HTML pages, `electron/assets/tray.png` and both `.ps1` helpers (copied out at runtime).
 - Optional installer: `installer/scribehydra.iss` consumes `release/win-unpacked` and produces
-  `release/ScribeHydra-1.1.0-setup.exe`, with Start Menu, desktop and optional startup shortcuts. It installs per-user
+  `release/ScribeHydra-1.2.0-setup.exe`, with Start Menu, desktop and optional startup shortcuts. It installs per-user
   into `{localappdata}\Programs\ScribeHydra` with `PrivilegesRequired=lowest`, so no administrator prompt (and no UAC
   failure for a standard account).
 - App icon: `electron/assets/icon.ico` (violet rounded square, gold microphone, sizes 16–256) wired through
@@ -886,8 +886,7 @@ Expected: `SMOKE:{"desktop":true,"platform":"win32",...}` and exit 0; the asar l
 26. **Elevated apps reject SendInput** (UIPI), so dictation into an admin window reports a refused paste.
 27. **The pill must stay non-focusable.** `focusable: true`, or showing it with `show()` instead of `showInactive()`,
     can steal focus and paste into the pill instead of the target app.
-28. **`medium` is the largest model offered.** This ONNX distribution has no `large-v3-turbo`; larger models also cost
-    hundreds of MB and a lot of CPU time.
+28. **`turbo` is the largest model offered.** It and `medium` are slow on a CPU; the engine setting (auto/graphics card/CPU) picks WebGPU or WASM, with automatic fallback. All ORT wasm variants are bundled under `ort/` because ONNX Runtime picks one at run time.
 29. **Deleting `%APPDATA%\ScribeHydra\models`** forces a re-download; deleting `config.json` resets the hotkey, provider
     and keys.
 30. **The transcript stays on the clipboard** unless "Restore my previous clipboard" is on. Do not change that default
