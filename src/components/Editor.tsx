@@ -164,7 +164,7 @@ export function Editor({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `${(note.title || "stratusnote").replace(/[^\w-]+/g, "-").toLowerCase()}.md`;
+    link.download = `${(note.title || "scribehydra").replace(/[^\w-]+/g, "-").toLowerCase()}.md`;
     link.click();
     URL.revokeObjectURL(url);
     onToast("Markdown file downloaded.");

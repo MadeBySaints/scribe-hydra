@@ -58,7 +58,7 @@ export function AppShell({ onHome }: AppShellProps) {
   // Tray "send to note" and the quick-note hotkey arrive through the preload bridge.
   const { createNote, updateNote } = store;
   useEffect(() => {
-    const bridge = window.stratusnote;
+    const bridge = window.scribehydra;
     if (!bridge?.onCapture) return;
     return bridge.onCapture((payload) => {
       const text = typeof payload?.text === "string" ? payload.text.trim() : "";

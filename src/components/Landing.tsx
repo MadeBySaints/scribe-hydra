@@ -50,7 +50,7 @@ export function Landing({ onStart }: LandingProps) {
             <span className="grad">It’s written.</span>
           </h1>
           <p className="hero-sub">
-            StratusNote types what you say, minus the ums, the false starts and the tangled sentences. Then it keeps
+            ScribeHydra types what you say, minus the ums, the false starts and the tangled sentences. Then it keeps
             the meeting notes, the decisions and the action items in one place. Free for everyone, {LANGUAGES.length}{" "}
             languages, running on your own machine.
           </p>
@@ -66,12 +66,12 @@ export function Landing({ onStart }: LandingProps) {
             <b>Free forever</b> · No account needed · Your notes stay on your device
           </p>
 
-          <div className="hero-shot" aria-label="Preview of the StratusNote workspace">
+          <div className="hero-shot" aria-label="Preview of the ScribeHydra workspace">
             <div className="shot-bar">
               <span className="dots" aria-hidden="true">
                 <i /> <i /> <i />
               </span>
-              <span>stratusnote.com/app</span>
+              <span>hydrasoftware.dev/scribehydra</span>
               <span className="shot-spacer" />
               <span className="shot-live">
                 <span className="live-dot" /> Recording
@@ -81,7 +81,7 @@ export function Landing({ onStart }: LandingProps) {
               <aside className="shot-side">
                 <span className="mini-label">Notes</span>
                 <span className="mini-note active">
-                  <Icon name="note" size={14} /> Welcome to StratusNote
+                  <Icon name="note" size={14} /> Welcome to ScribeHydra
                 </span>
                 <span className="mini-note">
                   <Icon name="meeting" size={14} /> Q4 launch sync
@@ -158,7 +158,7 @@ export function Landing({ onStart }: LandingProps) {
               <p className="eyebrow">Dictation</p>
               <h2 className="section-title">Speak naturally. It writes like you meant it.</h2>
               <p className="section-lede">
-                No punctuation gymnastics, no cleaning up after yourself. StratusNote listens the way you actually
+                No punctuation gymnastics, no cleaning up after yourself. ScribeHydra listens the way you actually
                 talk and writes the version you would have typed.
               </p>
             </div>
@@ -237,7 +237,7 @@ export function Landing({ onStart }: LandingProps) {
               </div>
               <div className="demo-card clean-card">
                 <div className="demo-label">
-                  What StratusNote writes
+                  What ScribeHydra writes
                   <span className="live-tag">live</span>
                 </div>
                 <div className={`demo-output${demo.text ? "" : " placeholder"}`}>
@@ -309,9 +309,9 @@ export function Landing({ onStart }: LandingProps) {
                 </div>
                 <div className="dict-rows">
                   <div className="dict-row">
-                    <span>stratus note</span>
+                    <span>scribe hydra</span>
                     <Icon name="arrow" size={14} />
-                    <b>StratusNote</b>
+                    <b>ScribeHydra</b>
                   </div>
                   <div className="dict-row">
                     <span>board hydra</span>
@@ -319,9 +319,9 @@ export function Landing({ onStart }: LandingProps) {
                     <b>BoardHydra</b>
                   </div>
                   <div className="dict-row">
-                    <span>hunsinger</span>
+                    <span>github</span>
                     <Icon name="arrow" size={14} />
-                    <b>Hunsinger</b>
+                    <b>GitHub</b>
                   </div>
                 </div>
               </article>
@@ -343,9 +343,9 @@ export function Landing({ onStart }: LandingProps) {
                 <div className="snippet-out">
                   Thanks,
                   <br />
-                  Chris
+                  Alex
                   <br />
-                  StratusNote
+                  ScribeHydra
                 </div>
               </article>
 
@@ -382,7 +382,7 @@ export function Landing({ onStart }: LandingProps) {
               <p className="eyebrow">Notetaker</p>
               <h2 className="section-title">Meetings that end with notes, not homework.</h2>
               <p className="section-lede">
-                Start a meeting note and keep talking. StratusNote keeps the transcript, labels the speakers you
+                Start a meeting note and keep talking. ScribeHydra keeps the transcript, labels the speakers you
                 choose, then pulls out what was decided and who owes what — without a bot joining your call.
               </p>
               <ul className="check-list">
@@ -454,7 +454,7 @@ export function Landing({ onStart }: LandingProps) {
               <p className="eyebrow">Command mode</p>
               <h2 className="section-title">Change it by asking.</h2>
               <p className="section-lede center">
-                Select a sentence and tell StratusNote what you want. It rewrites the selection in place, so you can
+                Select a sentence and tell ScribeHydra what you want. It rewrites the selection in place, so you can
                 stay in the thought instead of reaching for the mouse.
               </p>
             </div>
@@ -548,7 +548,7 @@ export function Landing({ onStart }: LandingProps) {
             <div className="free-offer">
               <div className="free-offer-head">
                 <div>
-                  <h3>StratusNote</h3>
+                  <h3>ScribeHydra</h3>
                   <p className="plan-note">For everyone who thinks out loud</p>
                 </div>
                 <div className="price">
@@ -597,7 +597,7 @@ export function Landing({ onStart }: LandingProps) {
             </div>
             <div className="faq">
               <details>
-                <summary>Is StratusNote really free?</summary>
+                <summary>Is ScribeHydra really free?</summary>
                 <p>
                   Yes. Every feature is free: unlimited dictation, cleanup, all {LANGUAGES.length} languages and tone
                   styles, unlimited dictionary words and snippets, unlimited notes and meetings, and command mode.
@@ -692,7 +692,7 @@ export function Landing({ onStart }: LandingProps) {
           </div>
         </div>
         <div className="wrap footer-bottom">
-          <span>© {new Date().getFullYear()} StratusNote.</span>
+          <span>© {new Date().getFullYear()} ScribeHydra.</span>
           <span>Built for people who think out loud.</span>
         </div>
       </footer>

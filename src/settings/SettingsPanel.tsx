@@ -153,7 +153,7 @@ export default function SettingsPanel() {
   useEffect(() => {
     const bridge = getDictationBridge();
     if (!bridge) {
-      setNotice({ tone: "error", text: "This panel only runs inside the StratusNote desktop app." });
+      setNotice({ tone: "error", text: "This panel only runs inside the ScribeHydra desktop app." });
       return;
     }
 
@@ -353,7 +353,7 @@ export default function SettingsPanel() {
     <main className="settings">
       <header className="page-head">
         <div>
-          <p className="eyebrow">StratusNote</p>
+          <p className="eyebrow">ScribeHydra</p>
           <h1>System-wide dictation</h1>
           <p className="lede">
             Hold the shortcut, speak, release. Transcription runs on this device and the text lands at the caret
@@ -873,7 +873,7 @@ export default function SettingsPanel() {
               <textarea
                 rows={4}
                 value={vocabulary}
-                placeholder={"StratusNote\nBoardHydra\nKubernetes"}
+                placeholder={"ScribeHydra\nBoardHydra\nKubernetes"}
                 onChange={(event) => setVocabulary(event.target.value)}
               />
             </label>
@@ -968,7 +968,7 @@ export default function SettingsPanel() {
             )}
           </Card>
 
-          <Card title="Startup" note="StratusNote lives in the system tray; the workspace window is optional.">
+          <Card title="Startup" note="ScribeHydra lives in the system tray; the workspace window is optional.">
             <Toggle
               label="Start with Windows"
               detail="Signs in to the tray without opening a window."

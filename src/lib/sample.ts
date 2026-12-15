@@ -29,12 +29,12 @@ function daysAgo(days: number, hour: number): number {
 export function seedNotes(): Note[] {
   const welcome: Note = {
     id: "note-welcome",
-    title: "Welcome to StratusNote",
+    title: "Welcome to ScribeHydra",
     kind: "note",
     body:
       "This is your workspace. Press the mic and talk, or hold Ctrl + Space. Everything you say is cleaned up before it lands here: fillers go, self-corrections are applied, and lists become lists.\n\n" +
       "A few things worth knowing:\n\n" +
-      "- The dictionary teaches StratusNote the names and jargon you use.\n" +
+      "- The dictionary teaches ScribeHydra the names and jargon you use.\n" +
       "- Snippets expand a short phrase into a full block of text.\n" +
       "- Command mode rewrites a selection when you tell it what you want.\n" +
       "- The notetaker keeps meetings, then pulls out the summary, decisions and action items.\n\n" +

@@ -3,7 +3,7 @@
 A map of every source file, its job, and where runtime data actually lives. Read
 [`AGENTS.md`](./AGENTS.md) first for rules and commands, and [`wiki.md`](./wiki.md) for behavior and gotchas.
 
-Last updated: **2026-12-08** · App version: **1.0.0**
+Last updated: **2026-12-08** · App version: **1.1.0**
 
 ## Read order for a new session
 
@@ -14,7 +14,7 @@ Last updated: **2026-12-08** · App version: **1.0.0**
 ## Repository tree
 
 ```
-StratusNote/
+ScribeHydra/
 ├─ AGENTS.md                  agent rules + doc maintenance contract
 ├─ index.md                   this file (paths + data map)
 ├─ wiki.md                    engineering reference
@@ -31,19 +31,20 @@ StratusNote/
 ├─ release-notes/             one markdown file per tag, used as the GitHub Release body
 │  ├─ v0.2.0.md               notes for the v0.2.0 tag
 │  └─ v1.0.0.md               notes for the v1.0.0 tag
-├─ docs/
+├─ docs/                       (FEATURES, DATA-AND-PRIVACY, LIMITATIONS, DEVELOPMENT)
 │  └─ screenshots/            README screenshots (workspace, diff, settings, landing)
 ├─ public/
-│  └─ favicon.svg             only public asset
+│  ├─ scribehydra-logo.png    master logo, 1024 px, transparent (also the in-app header logo)
+│  └─ favicon.png / .ico      browser tab icons
 ├─ installer/
-│  └─ stratusnote.iss         optional Inno Setup 6 script
+│  └─ scribehydra.iss         optional Inno Setup 6 script
 ├─ electron/
 │  ├─ main.cjs                tray, windows, IPC, config plumbing, smoke modes
-│  ├─ preload.cjs             window.stratusnote + window.stratusnoteDictation
+│  ├─ preload.cjs             window.scribehydra + window.scribehydraDictation
 │  ├─ assets/
-│  │  ├─ icon.ico             app icon, seven sizes (scripts/make-app-icon.mjs)
+│  │  ├─ icon.ico             app icon, seven sizes (scripts/make-icons.py)
 │  │  ├─ icon.png             256px window icon for dev (same script)
-│  │  └─ tray.png             tray icon (scripts/make-tray-icon.mjs)
+│  │  └─ tray.png             tray icon, the logo at 32 px (scripts/make-icons.py)
 │  └─ dictation/
 │     ├─ config.cjs           config.json defaults, sanitizing, read/write
 │     ├─ commands.cjs         offline rewrite commands for Command mode
@@ -65,8 +66,7 @@ StratusNote/
 │  ├─ desktop-dev.mjs         Vite + Electron dev runner with PID-tree cleanup
 │  ├─ desktop-smoke.mjs       workspace smoke (hidden window)
 │  ├─ dictation-smoke.mjs     tray daemon smoke (fake microphone)
-│  ├─ make-app-icon.mjs       draws electron/assets/icon.ico + icon.png
-│  └─ make-tray-icon.mjs      draws electron/assets/tray.png
+│  └─ make-icons.py           builds every icon from public/scribehydra-logo.png (Pillow)
 └─ src/
    ├─ main.tsx                React root (workspace/landing)
    ├─ App.tsx                 route switch + StoreProvider
@@ -101,8 +101,9 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | `vite.config.ts` | Build/dev config | `base: "./"` required for `file://`; `build.rollupOptions.input` lists all four pages. |
 | `tsconfig.json` | TypeScript | `strict`, `noUnusedLocals`, `noUnusedParameters`, `noEmit`. |
 | `package.json` | Scripts + packaging | `main: electron/main.cjs`; electron-builder config under `build`. |
-| `installer/stratusnote.iss` | Optional installer | Consumes `release/win-unpacked`; Start Menu/desktop/startup shortcuts. |
-| `.github/workflows/build.yml` | GitHub Actions | `windows-latest` typecheck + portable build on pushes/PRs; `v*` tags attach the exe to a release whose body is `release-notes/<tag>.md` (generated notes when missing). |
+| `installer/scribehydra.iss` | Optional installer | Consumes `release/win-unpacked`; Start Menu/desktop/startup shortcuts. |
+| `.github/workflows/build.yml` | GitHub Actions | `windows-latest` typecheck + portable build on pushes/PRs. |
+| `.github/workflows/release.yml` | GitHub Actions | Public release workflow: unsigned portable exe + installer + `SHA256SUMS.txt` attached to a draft release. |
 
 ## Components (`src/components/`)
 
@@ -128,7 +129,7 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | `src/settings/settings.css` | — | Self-contained tokens and panel styles. |
 | `src/pill/pill.ts`, `pill.css` | `pill.html` | Recording/transcribing/hands-free/result states, elapsed timer, Esc hint, two-note WebAudio mic-ready chime. |
 | `src/dictation/worker.ts` | `dictation.html` (hidden) | `getUserMedia`, MediaRecorder, decode to 16 kHz, `transcribeBlob`, model downloads, self-test, disk cache adapter, 30 s warm-stream reuse, smoke-only `transcribe` command. |
-| `src/lib/dictationBridge.ts` | — | Typed `window.stratusnoteDictation` bridge and config/snapshot types. |
+| `src/lib/dictationBridge.ts` | — | Typed `window.scribehydraDictation` bridge and config/snapshot types. |
 
 ## Hooks (`src/hooks/`)
 
@@ -143,7 +144,7 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | --- | --- | --- |
 | `types.ts` | Workspace schema | `Note`, `NoteKind`, `Tone`, `Settings`, `DictionaryEntry`, `Snippet`, `CleanupImpact`. |
 | `shortcuts.ts` | In-app dictate chord | `parseShortcut`, `matchesShortcut`, `matchesShortcutKey`, `shortcutFromEvent`, `shortcutValue`, `formatShortcut`; a modifier is required unless the key is an F-key, Pause or ScrollLock. |
-| `store.tsx` | Workspace source of truth | `StoreProvider`, `useStore`; `stratusnote.v1` + `stratusnote.history.v1`; notes/dictionary/snippets CRUD, soft delete/trash, tags, pinning, speaker names, undo/redo, backup export/import, storage-error state. `migrateNote` fills fields added after v1. |
+| `store.tsx` | Workspace source of truth | `StoreProvider`, `useStore`; `scribehydra.v1` + `scribehydra.history.v1`; notes/dictionary/snippets CRUD, soft delete/trash, tags, pinning, speaker names, undo/redo, backup export/import, storage-error state. `migrateNote` fills fields added after v1. |
 | `sample.ts` | Seeds + demos | `seedNotes`, `DEMO_SCRIPT`, `DEMO_MEETING`, `LANDING_DEMO_TEXT`. |
 | `templates.ts` | Meeting skeletons | `MEETING_TEMPLATES` (standup, 1:1, client call), `meetingTemplate`. |
 | `backup.ts` | Workspace backup helpers | `downloadBackup`, `formatBytes`. |
@@ -183,13 +184,12 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 
 | Path | Role |
 | --- | --- |
-| `electron/main.cjs` | Creates the workspace (1280×860) and settings maps windows, tray menu, single-instance lock, permission handlers, link handling, dictation IPC, workspace `STRATUSNOTE_SMOKE=1` and tray `STRATUSNOTE_SMOKE=dictation` modes. Starts the daemon unless `--tray`. |
-| `electron/preload.cjs` | Exposes `window.stratusnote` (`onCapture`, `llmStatus`, `llmEdit`, `openLogs`) and the whitelisted `window.stratusnoteDictation` bridge (`state`, `save`, `testProvider`, `downloadModel`, `history`/`clearHistory`/`insertHistory`/`sendToNote`, cache read/write, worker reply/emit, `onCommand`/`onConfig`/`onPill`/`onChime`/`onModelProgress`). |
+| `electron/main.cjs` | Creates the workspace (1280×860) and settings maps windows, tray menu, single-instance lock, permission handlers, link handling, dictation IPC, workspace `SCRIBEHYDRA_SMOKE=1` and tray `SCRIBEHYDRA_SMOKE=dictation` modes. Starts the daemon unless `--tray`. |
+| `electron/preload.cjs` | Exposes `window.scribehydra` (`onCapture`, `llmStatus`, `llmEdit`, `openLogs`) and the whitelisted `window.scribehydraDictation` bridge (`state`, `save`, `testProvider`, `downloadModel`, `history`/`clearHistory`/`insertHistory`/`sendToNote`, cache read/write, worker reply/emit, `onCommand`/`onConfig`/`onPill`/`onChime`/`onModelProgress`). |
 | `scripts/desktop-dev.mjs` | Starts Vite on 5173, waits for HTTP, launches Electron with `VITE_DEV_SERVER_URL`; passes extra args (`--tray`); kills both process trees. |
-| `scripts/desktop-smoke.mjs` | `STRATUSNOTE_SMOKE=1`, hidden workspace window, exits with Electron's code. |
-| `scripts/dictation-smoke.mjs` | `STRATUSNOTE_SMOKE=dictation`, fake microphone switches, asserts tray/pill/settings (incl. command card)/hook/cache. |
-| `scripts/make-tray-icon.mjs` | Pure-Node PNG drawing of the gold microphone at `electron/assets/tray.png`. |
-| `scripts/make-app-icon.mjs` | Draws the violet/gold app icon as a 7-size `.ico` plus a 256px PNG (no design tool, no binary to hand-edit). |
+| `scripts/desktop-smoke.mjs` | `SCRIBEHYDRA_SMOKE=1`, hidden workspace window, exits with Electron's code. |
+| `scripts/dictation-smoke.mjs` | `SCRIBEHYDRA_SMOKE=dictation`, fake microphone switches, asserts tray/pill/settings (incl. command card)/hook/cache. |
+| `scripts/make-icons.py` | Builds the app icon (7-size `.ico` plus a 256 px PNG), the 32 px tray icon and the favicons from the master logo `public/scribehydra-logo.png`. Needs Python and Pillow. |
 | `electron/assets/tray.png` | 32×32 tray icon; regenerate with `npm run icon`. |
 | `electron/assets/icon.ico` | App/exe icon (16–256). Wired through `package.json → build.win.icon`. |
 | `electron/assets/icon.png` | 256px PNG used as the BrowserWindow icon in dev. |
@@ -200,11 +200,11 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 
 | | |
 | --- | --- |
-| **Keys** | `localStorage["stratusnote.v1"]` (notes/settings), `localStorage["stratusnote.history.v1"]` (undo/redo) |
+| **Keys** | `localStorage["scribehydra.v1"]` (notes/settings), `localStorage["scribehydra.history.v1"]` (undo/redo) |
 | **Value** | `{ notes: Note[], settings: Settings }`; history `Record<noteId, { past: Snapshot[], future: Snapshot[] }>` |
 | **Note fields** | `id`, `title`, `body`, `kind`, `createdAt`, `updatedAt`, `durationSec`, `tags[]`, `pinned`, `deletedAt`, `speakerNames[]` |
 | **Read/write** | `src/lib/store.tsx` |
-| **Desktop location** | `%APPDATA%\StratusNote\Local Storage` (Chromium LevelDB) |
+| **Desktop location** | `%APPDATA%\ScribeHydra\Local Storage` (Chromium LevelDB) |
 | **Not persisted** | `activeId`, drawers, settings tab, insight results, staged previews, audio |
 | **Limits** | Normal `localStorage` quota; text only. A failed write raises the workspace storage banner instead of failing silently. |
 
@@ -212,7 +212,7 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 
 | | |
 | --- | --- |
-| **Path** | `%APPDATA%\StratusNote\config.json` |
+| **Path** | `%APPDATA%\ScribeHydra\config.json` |
 | **Owner** | `electron/dictation/config.cjs` |
 | **Written by** | Settings panel (`dictation:config:save`), tray toggles, first launch (defaults) |
 | **Fields** | `enabled`, `hotkey`, `launchAtLogin`, `swallowHotkey`, `clipboardRestore`, `insertMethod`, `autoStopMinutes`, `model { size, language, inputDeviceId }`, `cleanup { enabled, provider, prompt, openai, anthropic, gemini, ollama, custom }`, `command { enabled, hotkey, useLlm }`, `quickNote { enabled, hotkey }`, `dictionary[{spoken,written}]`, `snippets[{trigger,expansion}]`, `perApp { enabled }`, `vocabulary[]` |
@@ -223,19 +223,19 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 
 | | |
 | --- | --- |
-| **Directory** | `%APPDATA%\StratusNote\models\<host>\<repo path>` |
+| **Directory** | `%APPDATA%\ScribeHydra\models\<host>\<repo path>` |
 | **Owner** | `src/dictation/worker.ts` (`useAsrDiskCache`) + IPC `dictation:model-cache:read/write` in `electron/main.cjs` |
 | **Repos** | `Xenova/whisper-{tiny,base,small,medium}` and `.en` variants; selected by `model.size` + whether the language starts with `en` |
 | **Cache mechanism** | Transformers.js `env.useCustomCache` with a Cache-shaped adapter backed by files |
 | **Hosts allowed** | `huggingface.co`, `hf.co`, `cdn-lfs.huggingface.co` |
 | **Size** | ~40 MB (tiny) to ~800 MB (medium), first use only |
-| **Reset** | Delete `%APPDATA%\StratusNote\models` (settings re-downloads); in-app workspace dictation also caches in Chromium Cache Storage |
+| **Reset** | Delete `%APPDATA%\ScribeHydra\models` (settings re-downloads); in-app workspace dictation also caches in Chromium Cache Storage |
 
 ### 4. Windows helper scripts
 
 | | |
 | --- | --- |
-| **Directory** | `%APPDATA%\StratusNote\win32\` |
+| **Directory** | `%APPDATA%\ScribeHydra\win32\` |
 | **Written by** | `materialize()` in `electron/dictation/hotkey.cjs` |
 | **Files** | `win32-hook.ps1`, `win32-insert.ps1`, `win32-foreground.ps1` (source of truth is `electron/dictation/`) |
 | **Why** | PowerShell cannot execute a script inside `app.asar` |
@@ -245,14 +245,14 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | | |
 | --- | --- |
 | **Clipboard** | Transcript is written before pasting and left there unless `clipboardRestore` is on; restoration happens 700 ms later |
-| **Temp file** | `%TEMP%\stratusnote-<pid>-<ms>.txt` holds the text for the helper, deleted ~2 s after the call |
+| **Temp file** | `%TEMP%\scribehydra-<pid>-<ms>.txt` holds the text for the helper, deleted ~2 s after the call |
 | **Audio** | In-memory `Blob` only, inside the hidden engine window; never written or uploaded |
 
 ### 6. Recent dictations (`history.json`)
 
 | | |
 | --- | --- |
-| **Path** | `%APPDATA%\StratusNote\history.json` |
+| **Path** | `%APPDATA%\ScribeHydra\history.json` |
 | **Owner** | `electron/dictation/history.cjs` |
 | **Contents** | `{ version: 1, items: [{ id, text, kind: "dictation"\|"command", app, at }] }`, newest first, 20 items, text only |
 | **Written by** | Every successful insertion (`controller.finish*`) |
@@ -264,13 +264,13 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | Path | Produced by | Contents |
 | --- | --- | --- |
 | `<slug>.md` | Editor download | Note as Markdown |
-| `stratusnote-backup-YYYY-MM-DD.json` | Settings → Your data → Export | Whole workspace (`format`, `version`, `exportedAt`, `notes`, `settings`) |
-| `dist/` | `npm run build` | Four HTML pages, hashed JS/CSS, `favicon.svg` |
+| `scribehydra-backup-YYYY-MM-DD.json` | Settings → Your data → Export | Whole workspace (`format`, `version`, `exportedAt`, `notes`, `settings`) |
+| `dist/` | `npm run build` | Four HTML pages, hashed JS/CSS, the logo and favicons |
 | `release/win-unpacked/` | electron-builder | Packaged runtime + `resources/app.asar` (dist + electron + package.json) |
-| `release/StratusNote-1.0.0-portable.exe` | `npm run desktop:build` | Portable app |
-| `release/StratusNote-1.0.0-setup.exe` | Inno Setup | Optional installer |
-| `StratusNote-windows-x64` | GitHub Actions | Portable exe artifact for each push/PR; copied to a release on `v*` tags |
-| `release-notes/v<version>.md` | git (tracked) | Release body for that tag; CI falls back to generated notes when it is absent |
+| `release/ScribeHydra-1.1.0-portable.exe` | `npm run desktop:build` | Portable app |
+| `release/ScribeHydra-1.1.0-setup.exe` | Inno Setup | Optional installer |
+| `ScribeHydra-windows-x64` | GitHub Actions | Portable exe artifact for each push/PR |
+| `release-notes/v<version>.md` | git (tracked) | Release body for that tag |
 
 ## Feature → code path
 
@@ -279,7 +279,7 @@ Not present: unit tests, linter config, license file, backend, database, env fil
 | Landing page | `components/Landing.tsx` | — | `lib/sample.ts` |
 | Workspace routing | `App.tsx`, `AppShell.tsx` | `hooks/useRouter.ts` | URL hash |
 | Notes CRUD/search | `Sidebar.tsx`, `Editor.tsx` | `lib/format.ts` | `lib/store.tsx` |
-| Trash + undo/redo | `Editor.tsx`, `AppShell.tsx`, `InsightsPanel.tsx` | `lib/store.tsx` (`deleteNote`, `restoreNote`, `purgeNote`, `undoNote`, `redoNote`) | `stratusnote.v1`, `stratusnote.history.v1` |
+| Trash + undo/redo | `Editor.tsx`, `AppShell.tsx`, `InsightsPanel.tsx` | `lib/store.tsx` (`deleteNote`, `restoreNote`, `purgeNote`, `undoNote`, `redoNote`) | `scribehydra.v1`, `scribehydra.history.v1` |
 | Tags, pinning, sort, views | `Sidebar.tsx`, `Editor.tsx` | `lib/store.tsx` (`addTag`, `togglePin`) | `Note.tags`, `Note.pinned` |
 | Backup export/import | `SettingsModal.tsx`, storage banner | `lib/backup.ts`, `store.importWorkspace` | Workspace JSON file |
 | Meeting templates / speaker names / timestamps | `Editor.tsx` | `lib/templates.ts`, `store.setSpeakerName` | `Note.speakerNames`, `Note.body` |
@@ -343,11 +343,11 @@ No analytics, no project-owned API, no audio upload.
 
 <!-- lore:start -->
 <!-- lore:managed -->
-_Generated by Lore on 9 Dec 2026 · 81 files · 24237 lines_
+_Generated by Lore on 15 Dec 2026 · 85 files · 24119 lines_
 
 ## Start here
 
-- Node package `stratusnote`
+- Node package `scribehydra`
 - `README.md`
 - `AGENTS.md`
 - `package.json`
@@ -364,43 +364,45 @@ _Generated by Lore on 9 Dec 2026 · 81 files · 24237 lines_
 
 ## Git
 
-- Branch `main`
+- Branch `chore/scribehydra-rebrand`
+- `bc5de65` Add an in-app dictation shortcut · 15 Dec 2026
 - `2fce5fc` Ship 1.0.0 with matching notes, installer version and audit fixes. · 6 Dec 2026
 - `c469274` Use per-tag release notes in the release job · 5 Dec 2026
 - `4cd623d` Ship versioned release notes and README screenshots · 5 Dec 2026
 - `a099f72` Document the Windows CI workflow and harden ignores for publication. · 5 Dec 2026
-- `589579d` Add Windows CI workflow · 5 Dec 2026
 
 ## Languages
 
 - TypeScript — 35 files
-- JavaScript — 20 files
-- Markdown — 9 files
+- JavaScript — 18 files
+- Markdown — 14 files
 - HTML — 4 files
 - CSS — 3 files
 - JSON — 3 files
 
 ## Layout
 
-- `src/` — 37 files, 11377 lines
+- `src/` — 37 files, 11373 lines
 - `electron/` — 18 files, 3681 lines
-- `root files` — 15 files, 8475 lines
-- `scripts/` — 5 files, 493 lines
-- `.github/` — 2 files, 91 lines
-- `release-notes/` — 2 files, 53 lines
-- `installer/` — 1 files, 59 lines
-- `public/` — 1 files, 8 lines
+- `root files` — 15 files, 8371 lines
+- `docs/` — 4 files, 203 lines
+- `scripts/` — 4 files, 184 lines
+- `.github/` — 3 files, 172 lines
+- `release-notes/` — 3 files, 73 lines
+- `installer/` — 1 files, 62 lines
 
 ## Recently changed
 
-- `.gitignore` — 5 Dec 2026
-- `README.md` — yesterday
-- `electron/dictation/config.cjs` — 6 Dec 2026
-- `installer/stratusnote.iss` — 6 Dec 2026
-- `package-lock.json` — 6 Dec 2026
-- `package.json` — 6 Dec 2026
-- `release-notes/v1.0.0.md` — 6 Dec 2026
-- `.github/workflows/build.yml` — 5 Dec 2026
+- `README.md` — today
+- `src/components/DictationBar.tsx` — 8 Dec 2026
+- `src/components/Editor.tsx` — today
+- `src/components/SettingsModal.tsx` — today
+- `src/lib/shortcuts.ts` — 8 Dec 2026
+- `src/lib/store.tsx` — today
+- `src/lib/types.ts` — 8 Dec 2026
+- `src/settings/SettingsPanel.tsx` — today
+- `src/settings/settings.css` — 8 Dec 2026
+- `src/styles.css` — today
 
 ## Sessions
 

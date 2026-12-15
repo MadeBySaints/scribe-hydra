@@ -147,10 +147,10 @@ export interface DictationBridge {
 
 declare global {
   interface Window {
-    stratusnoteDictation?: DictationBridge;
+    scribehydraDictation?: DictationBridge;
   }
 }
 
 export function getDictationBridge(): DictationBridge | null {
-  return window.stratusnoteDictation ?? null;
+  return window.scribehydraDictation ?? null;
 }

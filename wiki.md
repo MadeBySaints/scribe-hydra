@@ -1,9 +1,9 @@
-# wiki.md — StratusNote engineering reference
+# wiki.md — ScribeHydra engineering reference
 
 Deep notes on how the app behaves, where data lives, and what to check after a change. Read
 [`AGENTS.md`](./AGENTS.md) for rules/commands and [`index.md`](./index.md) for the path map first.
 
-Last updated: **2026-12-08** · App version: **1.0.0** · Electron **45.5.0** · electron-builder **26.18.0**
+Last updated: **2026-12-08** · App version: **1.1.0** · Electron **45.5.0** · electron-builder **26.18.0**
 
 ## 1. Product shape
 
@@ -41,7 +41,7 @@ electron/main.cjs
   ├─ dictation/hotkey.cjs ── powershell win32-hook.ps1 (WH_KEYBOARD_LL)
   ├─ BrowserWindow workspace ── dist/index.html#/app
   │    └─ src/main.tsx → src/App.tsx
-  │         ├─ StoreProvider (src/lib/store.tsx)  ←→ localStorage["stratusnote.v1"]
+  │         ├─ StoreProvider (src/lib/store.tsx)  ←→ localStorage["scribehydra.v1"]
   │         └─ route
   │              ├─ Landing (components/Landing.tsx)
   │              └─ AppShell (components/AppShell.tsx)
@@ -61,7 +61,7 @@ storage).
 
 | | |
 | --- | --- |
-| Key | `stratusnote.v1` (workspace), `stratusnote.history.v1` (undo/redo) |
+| Key | `scribehydra.v1` (workspace), `scribehydra.history.v1` (undo/redo) |
 | Backend | `localStorage` (synchronous, ~5–10 MB) |
 | Written by | `src/lib/store.tsx`, one `useEffect` on `[notes, settings]` and one on `[history]` |
 | Read once | `loadState()` / `loadHistory()` during `StoreProvider` initialization |
@@ -141,7 +141,7 @@ Example persisted document:
     "holdToDictate": true,
     "dictationShortcut": "Ctrl+Space",
     "dictionary": [
-      { "id": "dict-1", "spoken": "stratus note", "written": "StratusNote", "enabled": true }
+      { "id": "dict-1", "spoken": "scribe hydra", "written": "ScribeHydra", "enabled": true }
     ],
     "snippets": []
   }
@@ -157,14 +157,14 @@ Example persisted document:
 | `autoClean` | `true` |
 | `holdToDictate` | `true` |
 | `dictationShortcut` | `"Ctrl+Space"` |
-| `dictionary` | "stratus note" → "StratusNote"; "board hydra" → "BoardHydra" |
-| `snippets` | "my signature" → `Thanks,\nChris\nStratusNote` |
+| `dictionary` | "scribe hydra" → "ScribeHydra"; "board hydra" → "BoardHydra" |
+| `snippets` | "my signature" → `Thanks,\nThe ScribeHydra team` |
 
 ### Loading and merging
 
 `loadState()`:
 
-1. Reads `stratusnote.v1`.
+1. Reads `scribehydra.v1`.
 2. If parsing succeeds, `notes` is an array (empty is allowed) and `settings` exists → migrates every note through
    `migrateNote()` and uses `{ ...defaultSettings, ...parsed.settings }`.
 3. Otherwise returns `seedNotes()` + `defaultSettings`.
@@ -179,18 +179,18 @@ setting missing from storage falls back to the default.
 ### Where the data physically is
 
 - **Browser dev** — local storage for `http://127.0.0.1:5173` in the browser profile used by the preview.
-- **Packaged app** — Electron user data: `%APPDATA%\StratusNote\` (Chromium's Local Storage LevelDB). The portable exe
-  unpacks into a temp folder, but user data still goes to `%APPDATA%\StratusNote`.
+- **Packaged app** — Electron user data: `%APPDATA%\ScribeHydra\` (Chromium's Local Storage LevelDB). The portable exe
+  unpacks into a temp folder, but user data still goes to `%APPDATA%\ScribeHydra`.
 - **`activeId` is not persisted.** On launch it is `null`, which resolves to `notes[0]` (the most recently created note
   is prepended, so the first note is the newest). The welcome note is first only in a fresh workspace.
-- **Deleting `%APPDATA%\StratusNote`** resets notes, settings and the cached speech model.
+- **Deleting `%APPDATA%\ScribeHydra`** resets notes, settings and the cached speech model.
 - Browser and desktop storage are separate origins (`http://…` vs `file://`); notes do not transfer between them.
 
 ### Schema changes
 
 - Adding an optional field: add it to `types.ts`, add a default in `defaultSettings` (for settings) or when constructing
   notes, and merge safely.
-- Breaking change: bump the key to `stratusnote.v2`, read/migrate `v1`, write `v2`, then remove the old key. Update
+- Breaking change: bump the key to `scribehydra.v2`, read/migrate `v1`, write `v2`, then remove the old key. Update
   this wiki, `index.md` and `AGENTS.md` in the same change.
 - Never store audio or model blobs in `localStorage`.
 
@@ -216,7 +216,7 @@ setting missing from storage falls back to the default.
   from the trash still asks.
 - Per-note Markdown export uses a Blob download; copy uses `navigator.clipboard`.
 - Undo/redo snapshots (`pushHistory`, `undoNote`, `redoNote`, `restoreHistory`) are kept per note in the store, 12 deep,
-  persisted under `stratusnote.history.v1`, so they survive a reload. Only tools panel changes push snapshots; ordinary
+  persisted under `scribehydra.history.v1`, so they survive a reload. Only tools panel changes push snapshots; ordinary
   typing keeps the textarea's native undo.
 - `exportWorkspace()` returns the backup JSON; `importWorkspace(raw)` merges by note id (backup wins for the ids it
   holds, newer local notes are kept) and reports a one-line result. Backups do not include undo history.
@@ -231,7 +231,7 @@ else if SpeechRecognition  → browser Web Speech
 else                       → demo sample
 ```
 
-`useLocalSpeech()` is `isDesktopApp() || ?engine=local`. `isDesktopApp()` checks `window.stratusnote?.desktop`, injected
+`useLocalSpeech()` is `isDesktopApp() || ?engine=local`. `isDesktopApp()` checks `window.scribehydra?.desktop`, injected
 by `electron/preload.cjs`.
 
 Returned state: `listening`, `transcribing`, `status`, `mode` (`"mic" | "local" | "demo" | null`), `interim`, `seconds`,
@@ -282,7 +282,7 @@ one does not change the other.
 | Models | `Xenova/whisper-{tiny,base,small,medium}` plus `.en` variants when the language starts with `en` |
 | Size choice | `config.model.size` (tray daemon) or the default `tiny` (workspace) |
 | Source | Hugging Face; WASM from jsDelivr |
-| Cache | Tray dictation engine: `env.useCustomCache` + file cache in `%APPDATA%\StratusNote\models`; workspace page and web build: `env.useBrowserCache` (Chromium Cache Storage) |
+| Cache | Tray dictation engine: `env.useCustomCache` + file cache in `%APPDATA%\ScribeHydra\models`; workspace page and web build: `env.useBrowserCache` (Chromium Cache Storage) |
 | Pipeline | Singleton `transcriber` + `loading` promise; one model at a time (`loadedModel`); `useAsrDiskCache()` resets it |
 | Audio format | 16 kHz mono `Float32Array` |
 
@@ -433,7 +433,7 @@ every keystroke; there is no model involved.
 - `harden()` applies `setWindowOpenHandler` (http(s) → `shell.openExternal`) and `will-navigate` (dev origin/`file://`
   allowed) to each window.
 - Loads `${VITE_DEV_SERVER_URL}/index.html#/app` in dev, otherwise `loadFile(dist/index.html, { hash: "/app" })`.
-- `--tray` / `STRATUSNOTE_TRAY_ONLY=1` skip the workspace window. `npm run desktop` and a normal double-click show it.
+- `--tray` / `SCRIBEHYDRA_TRAY_ONLY=1` skip the workspace window. `npm run desktop` and a normal double-click show it.
 - Single-instance lock (skipped in smoke modes); a second launch focuses the workspace window.
 - `window-all-closed` does not quit while the tray is alive; the tray's Exit sets `quitting` and quits.
 - Owns the tray, the dictation controller, the hidden engine, the pill, the keyboard-hook supervisor, the login item
@@ -443,16 +443,16 @@ every keystroke; there is no model involved.
 - `registerQuickNote()` owns the single non-hook global shortcut (`config.quickNote.hotkey`) and is re-run after any
   `globalShortcut.unregisterAll()`.
 - `logLine()` appends uncaught exceptions, unhandled rejections and `render-process-gone` details to
-  `%APPDATA%\StratusNote\logs\main.log` (rotated at 512 KB to `main.log.old`); `workspace:open-logs` opens the folder.
-- `STRATUSNOTE_SMOKE=1` keeps the workspace hidden, waits ~1.2 s after load, evaluates bridge/workspace/title/mic,
+  `%APPDATA%\ScribeHydra\logs\main.log` (rotated at 512 KB to `main.log.old`); `workspace:open-logs` opens the folder.
+- `SCRIBEHYDRA_SMOKE=1` keeps the workspace hidden, waits ~1.2 s after load, evaluates bridge/workspace/title/mic,
   prints `SMOKE:{...}`, and exits 0 only if `desktop`, `.app` and `.mic-btn` are present.
-- `STRATUSNOTE_SMOKE=dictation` adds fake microphone switches, starts no workspace, runs the engine self-test, mounts
+- `SCRIBEHYDRA_SMOKE=dictation` adds fake microphone switches, starts no workspace, runs the engine self-test, mounts
   the settings and pill pages hidden, prints the JSON and exits 0 only when tray/config/pill/settings/mic/cache pass.
 
 ### Preload (`electron/preload.cjs`)
 
-Exposes `window.stratusnote = { desktop, platform, electron, version, onCapture, llmStatus, llmEdit, openLogs }` for
-the workspace, and a whitelisted `window.stratusnoteDictation` bridge (`state`, `save`, `testProvider`, `downloadModel`,
+Exposes `window.scribehydra = { desktop, platform, electron, version, onCapture, llmStatus, llmEdit, openLogs }` for
+the workspace, and a whitelisted `window.scribehydraDictation` bridge (`state`, `save`, `testProvider`, `downloadModel`,
 cache read/write, `sendToNote`, worker `reply`/`emit`, `onCommand`, `onConfig`, `onPill`, `onModelProgress`, window
 actions). `llmStatus`/`llmEdit` return only a provider label and text — never a key. No Node APIs and no raw
 `ipcRenderer` in any renderer.
@@ -461,36 +461,34 @@ actions). `llmStatus`/`llmEdit` return only a provider label and text — never 
 
 ```json
 {
-  "appId": "com.stratusnote.desktop",
-  "productName": "StratusNote",
+  "appId": "dev.hydrasoftware.scribehydra",
+  "productName": "ScribeHydra",
   "asar": true,
   "directories": { "output": "release" },
   "files": ["dist/**/*", "electron/**/*", "package.json", "!node_modules/**/*"],
-  "win": { "target": ["portable"], "artifactName": "StratusNote-${version}-portable.exe" }
+  "win": { "target": ["portable"], "artifactName": "ScribeHydra-${version}-portable.exe" }
 }
 ```
 
-- Portable artifact: `release/StratusNote-1.0.0-portable.exe`, ~106 MB.
+- Portable artifact: `release/ScribeHydra-1.1.0-portable.exe`, ~106 MB.
 - Unpacked runtime: `release/win-unpacked/` (~359 MB); asar contains only `dist/`, `electron/`, `package.json` —
   including the four HTML pages, `electron/assets/tray.png` and both `.ps1` helpers (copied out at runtime).
-- Optional installer: `installer/stratusnote.iss` consumes `release/win-unpacked` and produces
-  `release/StratusNote-1.0.0-setup.exe`, with Start Menu, desktop and optional startup shortcuts. It installs per-user
-  into `{localappdata}\Programs\StratusNote` with `PrivilegesRequired=lowest`, so no administrator prompt (and no UAC
+- Optional installer: `installer/scribehydra.iss` consumes `release/win-unpacked` and produces
+  `release/ScribeHydra-1.1.0-setup.exe`, with Start Menu, desktop and optional startup shortcuts. It installs per-user
+  into `{localappdata}\Programs\ScribeHydra` with `PrivilegesRequired=lowest`, so no administrator prompt (and no UAC
   failure for a standard account).
 - App icon: `electron/assets/icon.ico` (violet rounded square, gold microphone, sizes 16–256) wired through
   `build.win.icon`; `electron/assets/icon.png` is the dev window icon and `tray.png` is the tray glyph. Both are
   generated by `npm run icon` (`scripts/make-app-icon.mjs`, `scripts/make-tray-icon.mjs`).
-- No code signing. Windows SmartScreen may warn on first run.
+- No code signing: the Windows files are unsigned and Windows SmartScreen shows "protected your PC" on first run (More info, then Run anyway). Users can check downloads against `SHA256SUMS.txt`.
 - Renderer libraries must be `devDependencies`; otherwise electron-builder copies `node_modules` (625 MB unpacked,
   138 MB exe in the earlier misconfiguration).
 - `release/` and `dist/` are git-ignored.
 - CI: `.github/workflows/build.yml` runs on `windows-latest` for pushes to `main`, pull requests and `workflow_dispatch`:
   `npm ci`, `npm run typecheck`, `npm run desktop:build`, then uploads `release/*-portable.exe` as the
-  `StratusNote-windows-x64` artifact (14 days). A `v*` tag additionally runs a `ubuntu-latest` release job that downloads
-  the artifact and creates the GitHub Release with the exe attached. That job checks out the repo first and uses
-  `release-notes/<tag>.md` as the release body when the file exists, falling back to `--generate-notes` for tags with no
-  notes file. The workflow has read-only `GITHUB_TOKEN` in the build job and `contents: write` only in the tag-gated
-  release job; it needs no secrets.
+  `ScribeHydra-windows-x64` artifact (14 days). Releases come from the separate public `.github/workflows/release.yml`,
+  which builds the unsigned portable exe and the Inno Setup installer, writes `SHA256SUMS.txt` and attaches all three to a
+  draft GitHub Release for a maintainer to review and publish. Workflows need no secrets beyond `GITHUB_TOKEN`.
 
 ### Dev runner (`scripts/desktop-dev.mjs`)
 
@@ -502,14 +500,14 @@ actions). `llmStatus`/`llmEdit` return only a provider label and text — never 
 
 ### Smoke runner (`scripts/desktop-smoke.mjs`)
 
-Spawns Electron with `STRATUSNOTE_SMOKE=1` and forwards its exit code. It loads `dist/`, so run `npm run build` first.
+Spawns Electron with `SCRIBEHYDRA_SMOKE=1` and forwards its exit code. It loads `dist/`, so run `npm run build` first.
 
 ## 12. System-wide dictation (tray daemon)
 
 ### Process model
 
 ```
-StratusNote.exe [--tray]
+ScribeHydra.exe [--tray]
   └─ electron/main.cjs
        ├─ Tray (icon, menu, tooltip)
        ├─ workspace window  (dist/index.html#/app)      optional
@@ -521,12 +519,12 @@ electron/dictation/hotkey.cjs
   └─ powershell win32-hook.ps1  (WH_KEYBOARD_LL) → JSON lines on stdout
 ```
 
-- `--tray`, `STRATUSNOTE_TRAY_ONLY=1` or the login item start it with no workspace window.
+- `--tray`, `SCRIBEHYDRA_TRAY_ONLY=1` or the login item start it with no workspace window.
 - A single-instance lock is taken unless a smoke mode is running; a second launch focuses the existing window.
 - Closing the workspace window does not quit: the tray keeps dictation alive. Tray → Exit quits.
-- `STRATUSNOTE_SMOKE=dictation` runs the daemon headlessly with Chromium's fake microphone.
+- `SCRIBEHYDRA_SMOKE=dictation` runs the daemon headlessly with Chromium's fake microphone.
 
-### Config schema (`%APPDATA%\StratusNote\config.json`)
+### Config schema (`%APPDATA%\ScribeHydra\config.json`)
 
 ```json
 {
@@ -554,7 +552,7 @@ electron/dictation/hotkey.cjs
   "dictionary": [{ "spoken": "board hydra", "written": "BoardHydra" }],
   "snippets": [{ "trigger": "my booking link", "expansion": "https://cal.com/example/30min" }],
   "perApp": { "enabled": true },
-  "vocabulary": ["StratusNote"]
+  "vocabulary": ["ScribeHydra"]
 }
 ```
 
@@ -631,7 +629,7 @@ expansion can be a sentence or a URL; the written form is then protected like vo
 
 ### History
 
-`history.cjs` keeps the last 20 inserted transcripts in `%APPDATA%\StratusNote\history.json` (text and app label only,
+`history.cjs` keeps the last 20 inserted transcripts in `%APPDATA%\ScribeHydra\history.json` (text and app label only,
 never audio). The tray adds `Recent dictations → <text>` (copies to the clipboard), `Paste last transcript`, `Send last
 dictation to a note` and `Clear recent dictations`; the settings panel lists the last 10 with Copy, Insert and Note.
 "Send to note" opens (or reuses) the workspace and pushes `workspace:capture` through the preload bridge; captures that
@@ -640,11 +638,11 @@ arrive before the page has loaded are queued in the main process and flushed on 
 ### Tray menu
 
 Pause/resume, current hotkey (disabled row), cleanup provider summary, command-mode shortcut (disabled row), hook error
-(only when present), Open StratusNote, Quick note (the registered chord), Settings…, Recent dictations / Paste last
+(only when present), Open ScribeHydra, Quick note (the registered chord), Settings…, Recent dictations / Paste last
 transcript / Send last dictation to a note / Clear recent dictations (only once history exists), Start at login, About,
 Open logs, Exit. The quick-note chord is registered with `globalShortcut` and re-registered after any
 `unregisterAll()` (the dictation fallback path and quit); a taken chord is written to the log instead of failing
-silently. `Open logs` shows `%APPDATA%\StratusNote\logs\`, where uncaught exceptions, rejections and renderer crashes
+silently. `Open logs` shows `%APPDATA%\ScribeHydra\logs\`, where uncaught exceptions, rejections and renderer crashes
 land in `main.log` (rotated to `main.log.old` past 512 KB). "Start at login" uses `app.setLoginItemSettings` with `--tray`,
 and `PORTABLE_EXECUTABLE_FILE` instead of `process.execPath` for a portable build (which runs from a temp folder).
 
@@ -702,7 +700,7 @@ lines.
 - Only the configured chord is swallowed, and only when `swallowHotkey` is true. Esc is always observed passively and
   always passed to the next hook, so it still reaches the focused app.
 - The hook lives as long as the helper process; `stop()` kills the child, which releases the hook.
-- `materialize()` copies the script to `%APPDATA%\StratusNote\win32` because PowerShell cannot execute from `app.asar`.
+- `materialize()` copies the script to `%APPDATA%\ScribeHydra\win32` because PowerShell cannot execute from `app.asar`.
 
 Why not `RegisterHotKey`: it only reports presses, and hold-to-talk plus the double-tap window need key-up events. If
 the helper cannot start, `main.cjs` registers `globalShortcut` as a tap-to-toggle fallback and says so in the tray and
@@ -712,7 +710,7 @@ settings status.
 
 1. Read the previous clipboard text (only when `clipboardRestore` is on).
 2. `clipboard.writeText(transcript)` in the main process — the helper never touches the clipboard.
-3. Write the text to `%TEMP%\stratusnote-<pid>-<ms>.txt`.
+3. Write the text to `%TEMP%\scribehydra-<pid>-<ms>.txt`.
 4. Run `powershell -STA -File win32-insert.ps1 -Mode auto|paste|type -TextFile …`:
    - `auto` reads `AutomationElement.FocusedElement` and checks `ValuePattern.Current.IsPassword`; password fields go
      straight to typing.
@@ -836,7 +834,7 @@ npx electron-builder --win portable
 ```bash
 npm run build
 npm run desktop:smoke
-STRATUSNOTE_SMOKE=1 ./release/win-unpacked/StratusNote.exe
+SCRIBEHYDRA_SMOKE=1 ./release/win-unpacked/ScribeHydra.exe
 npx @electron/asar list release/win-unpacked/resources/app.asar
 ```
 
@@ -890,7 +888,7 @@ Expected: `SMOKE:{"desktop":true,"platform":"win32",...}` and exit 0; the asar l
     can steal focus and paste into the pill instead of the target app.
 28. **`medium` is the largest model offered.** This ONNX distribution has no `large-v3-turbo`; larger models also cost
     hundreds of MB and a lot of CPU time.
-29. **Deleting `%APPDATA%\StratusNote\models`** forces a re-download; deleting `config.json` resets the hotkey, provider
+29. **Deleting `%APPDATA%\ScribeHydra\models`** forces a re-download; deleting `config.json` resets the hotkey, provider
     and keys.
 30. **The transcript stays on the clipboard** unless "Restore my previous clipboard" is on. Do not change that default
     silently.
@@ -913,11 +911,11 @@ Expected: `SMOKE:{"desktop":true,"platform":"win32",...}` and exit 0; the asar l
 ### Reset app data (browser preview)
 
 ```js
-localStorage.removeItem("stratusnote.v1");
+localStorage.removeItem("scribehydra.v1");
 location.reload();
 ```
 
-Reseeds the three starter notes. For desktop, delete `%APPDATA%\StratusNote` instead (this also clears the model cache).
+Reseeds the three starter notes. For desktop, delete `%APPDATA%\ScribeHydra` instead (this also clears the model cache).
 
 ### Check the free-only/ad invariants
 
@@ -950,7 +948,7 @@ npm run dictation:smoke
 
 Expect exit 0 and
 `SMOKE:{"tray":true,"hotkey":"Ctrl+Shift+Space","commandHotkey":"Ctrl+Shift+Enter",…,"pillAudio":"running","settingsUi":{"mounted":true,…,"command":true},"worker":{"mic":true,"bytes":…,"cache":true,"warm":true,"asr":true},"hookReady":true}`.
-The fake microphone switches are added by `electron/main.cjs` only when `STRATUSNOTE_SMOKE=dictation`.
+The fake microphone switches are added by `electron/main.cjs` only when `SCRIBEHYDRA_SMOKE=dictation`.
 
 ### Long-audio chunking
 
@@ -958,8 +956,8 @@ Synthesize about 3 minutes of known speech with the offline Windows voice (16 kH
 then ask the smoke to transcribe it and check that every marker word survived:
 
 ```bash
-STRATUSNOTE_ASR_AUDIO="C:/Users/me/AppData/Local/Temp/stratusnote-long-180.wav" \
-STRATUSNOTE_ASR_EXPECT="orange,hammer,silver,window,tunnel,pillow,meadow,farmhouse" \
+SCRIBEHYDRA_ASR_AUDIO="C:/Users/me/AppData/Local/Temp/scribehydra-long-180.wav" \
+SCRIBEHYDRA_ASR_EXPECT="orange,hammer,silver,window,tunnel,pillow,meadow,farmhouse" \
   npm run dictation:smoke
 ```
 
@@ -984,7 +982,7 @@ With `-Swallow 0` nothing is consumed.
 ### Insertion helper without typing
 
 ```bash
-printf 'hello from StratusNote' > /tmp/sn.txt
+printf 'hello from ScribeHydra' > /tmp/sn.txt
 powershell -NoProfile -STA -ExecutionPolicy Bypass -File electron/dictation/win32-insert.ps1 \
   -Mode auto -TextFile "$(cygpath -w /tmp/sn.txt)" -DryRun
 ```
@@ -995,10 +993,10 @@ Prints `{"mode":"auto","ok":true,"dryRun":true,...}` without touching the clipbo
 
 ```bash
 npm run desktop:build
-STRATUSNOTE_SMOKE=dictation ./release/win-unpacked/StratusNote.exe
+SCRIBEHYDRA_SMOKE=dictation ./release/win-unpacked/ScribeHydra.exe
 ```
 
-Runs the daemon from inside the asar, including the copy of the helper scripts to `%APPDATA%\StratusNote\win32`.
+Runs the daemon from inside the asar, including the copy of the helper scripts to `%APPDATA%\ScribeHydra\win32`.
 
 ### Manual release checklist
 
@@ -1028,6 +1026,7 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
 
 ## 20. Changelog
 
+- **2026-12-15 (1.1.0, ScribeHydra rebrand)** — The app was renamed from its earlier working name to ScribeHydra, a Hydra Software product: ids, data folder (`%APPDATA%\ScribeHydra`), storage keys (`scribehydra.v1`, `scribehydra.history.v1`), env names (`SCRIBEHYDRA_*`), appId `dev.hydrasoftware.scribehydra` and artifact names. No legacy support or migration, because nobody had downloaded the earlier build. Releases are unsigned Windows files built by a public workflow into a draft release with checksums. The user-facing README was shortened and the technical detail moved to `docs/`.
 - **2026-12-08 (settings tabs)** — The tray dictation panel is split into four tabs — Shortcuts, Speech, Cleanup and
   Output — instead of twelve cards in one long scroll. Only the active tab's cards are mounted, the tab bar is sticky
   and the save bar stays pinned. The cards themselves are unchanged; `src/settings/SettingsPanel.tsx` groups them and
@@ -1036,8 +1035,8 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   `dictationShortcut` (default `Ctrl+Space`), recorded by pressing the keys in Settings → General, matched by
   `src/lib/shortcuts.ts`, and shown in the dock, the editor placeholder and the shortcut list.
 - **2026-12-06 (1.0.0)** — Version 1.0.0, the first stable release. No feature or schema changes: `config.json` stays at version 2,
-  notes stay at `stratusnote.v1`/`stratusnote.history.v1`, and the artifact is
-  `release/StratusNote-1.0.0-portable.exe`. The release audit found no tracked secrets, no production dependency
+  notes stay at `scribehydra.v1`/`scribehydra.history.v1`, and the artifact is
+  `release/ScribeHydra-1.0.0-portable.exe`. The release audit found no tracked secrets, no production dependency
   advisories (`npm audit --omit=dev`: 0) and no renderer injection paths; the 19 `npm audit` advisories are all in the
   build toolchain (`tar` via electron-builder, `vite`, `@xenova/transformers` transitives), which never ships in the
   asar, and had no non-breaking fix at the time. `release-notes/v1.0.0.md` is the tag body, and the optional Inno
@@ -1050,7 +1049,7 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   from the packaged app over the DevTools protocol: the workspace with the tools panel, a staged Tidy-draft diff, the
   settings modal and the landing page.
 
-- **2026-12-05 (public repo + CI)** — Published the repository at `MadeBySaints/StratusNote` after a credential audit of
+- **2026-12-05 (public repo + CI)** — Published the repository at `MadeBySaints/scribe-hydra` after a credential audit of
   the tracked tree: no key-like strings, `.env`/key files, encrypted `safe:` values, or private registry URLs; lockfile
   hosts are public npm/GitHub/funding domains, and the icon binaries carry no paths or secrets. Removed the local
   Windows paths from the generated Lore section, widened `.gitignore` for signing material and copied `config.json`/
@@ -1058,7 +1057,7 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   the artifact and attaching it to `v*` tag releases.
 - **2026-12-05 (0.2.0)** — Version 0.2.0. Dictation insertion was confirmed working in Freebuff and other Chromium
   fields after the `INPUT` sizing fix; a failed insert now logs its mode, Windows error and raw helper output under the
-  `insert` scope in `main.log`. The build is `release/StratusNote-0.2.0-portable.exe`, and the installed per-user copy
+  `insert` scope in `main.log`. The build is `release/ScribeHydra-0.2.0-portable.exe`, and the installed per-user copy
   plus Start Menu and desktop shortcuts point at it.
 - **2026-12-05 (paste refused fixed)** — `win32-insert.ps1` declared only the keyboard arm of the `INPUT` union, so
   `Marshal.SizeOf` reported 32 bytes on x64 while Windows requires 40; every `SendInput` call was rejected with error
@@ -1071,7 +1070,7 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   settings model placeholder use the same value. Existing configs keep whatever model they already store.
 - **2026-12-05 (never lose a note)** — Notes now soft-delete into a Trash with Restore/Delete forever, an Undo action on
   the toast, and `Empty trash` in Settings → Your data. Undo/redo moved from the tools panel's component state into the
-  store (`stratusnote.history.v1`, 12 snapshots per note) so it survives a reload and supports redo. A failed
+  store (`scribehydra.history.v1`, 12 snapshots per note) so it survives a reload and supports redo. A failed
   `localStorage` write now raises a workspace banner with an export button instead of failing silently, and Settings →
   Your data exports the whole workspace to JSON and merges an import back by note id. The loader no longer re-seeds over
   a deliberately emptied workspace, and old notes are migrated through `migrateNote()`.
@@ -1085,7 +1084,7 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   configured provider for a free-form AI edit or AI clean-up, previewed as a diff and only written on Apply. The key
   stays in the main process; the renderer only sees a provider label. The Inno Setup script installs per-user
   (`{localappdata}\Programs`, `PrivilegesRequired=lowest`) and uncaught errors, rejections and renderer crashes go to
-  `%APPDATA%\StratusNote\logs\main.log`, reachable from the tray's Open logs.
+  `%APPDATA%\ScribeHydra\logs\main.log`, reachable from the tray's Open logs.
 - **2026-11-29 (tools panel)** — The workspace tools drawer now says whether an action targets the selection or the whole
   note, stages every cleanup, command and recipe as a word diff with Apply/Discard instead of rewriting in place, keeps
   an eight-step undo stack per note, adds Meeting minutes and Tidy draft recipes (`runRecipe`), and reports reading
@@ -1126,12 +1125,12 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
   `config.json` settings panel with model download and pluggable LLM cleanup (OpenAI/Anthropic/Gemini/Ollama/OpenAI-
   compatible), clipboard + SendInput insertion with password-field typing fallback, tray menu with login item, optional
   Inno Setup script, `desktop:tray` and `dictation:smoke` scripts, and a file-backed model cache in
-  `%APPDATA%\StratusNote\models`.
+  `%APPDATA%\ScribeHydra\models`.
 - **2026-11-29** — Created `AGENTS.md`, `index.md`, `wiki.md` and linked them from `README.md`. Documents the 0.1.0
   desktop app: Electron shell, hash routing, local Whisper dictation, portable packaging, storage schema and known
   limitations.
 - **2026-11-29 (0.1.0)** — Standalone Windows app: Electron main/preload, on-device Whisper transcription, desktop-aware
-  copy, relative asset base, portable build at `release/StratusNote-0.1.0-portable.exe`.
+  copy, relative asset base, portable build at `release/ScribeHydra-0.1.0-portable.exe`.
 
 <!-- lore:start -->
 <!-- lore:managed -->
@@ -1139,7 +1138,7 @@ _Lore maintains this section. Anything outside the lore markers is left alone._
 
 ## Decisions and notes
 
-- Nothing recorded yet. Add one with `lore remember "<decision>"`, or let an agent call `lore_remember`.
+- **15 Dec 2026** — Renamed the app from StratusNote to ScribeHydra (2026-12-15, owner decision). The old app had no downloads, so no migration and no legacy support; nothing may reference the old name. Logo: public/scribehydra-logo.png, icons built by scripts/make-icons.py. Version 1.1.0. Releases are an unsigned installer and portable exe built by .github/workflows/release.yml into a draft release. Repo slug scribe-hydra. The in-app dictation shortcut (Ctrl+Space) was committed first as its own commit.
 
 ## Recent sessions
 
@@ -1147,5 +1146,5 @@ _Lore maintains this section. Anything outside the lore markers is left alone._
 
 _1 chat(s) ran in Freebuff Cloud and have no local transcript, so they cannot be captured here. Use a local/BYOK model for chats Lore should keep._
 
-_0 sessions · 0 notes · digests searchable; `.lore/journal.md` is a rendered view_
+_0 sessions · 1 notes · digests searchable; `.lore/journal.md` is a rendered view_
 <!-- lore:end -->
