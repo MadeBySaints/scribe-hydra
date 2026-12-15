@@ -284,7 +284,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
                     <button
                       type="button"
                       className="linkish"
-                      onClick={() => void window.stratusnoteDictation?.openSettings?.()}
+                      onClick={() => void window.scribehydraDictation?.openSettings?.()}
                     >
                       Open dictation settings
                     </button>
@@ -297,7 +297,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
               <div className="settings-note free-note">
                 <Icon name="sparkle" size={15} />
                 <span>
-                  StratusNote is free, and it stays free: unlimited dictation, notes, meetings, dictionary words and
+                  ScribeHydra is free, and it stays free: unlimited dictation, notes, meetings, dictionary words and
                   snippets. No account, no card.
                 </span>
               </div>

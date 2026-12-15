@@ -1,7 +1,7 @@
 "use strict";
 
 /**
- * The system-wide dictation settings live in %APPDATA%\StratusNote\config.json.
+ * The system-wide dictation settings live in %APPDATA%\ScribeHydra\config.json.
  * They are deliberately separate from the workspace's localStorage: the tray
  * daemon has no renderer of its own and needs to read them at boot.
  *

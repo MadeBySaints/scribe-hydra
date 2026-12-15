@@ -7,7 +7,7 @@ const electronPath = require("electron");
 
 const child = spawn(electronPath, ["."], {
   stdio: "inherit",
-  env: { ...process.env, STRATUSNOTE_SMOKE: "1" },
+  env: { ...process.env, SCRIBEHYDRA_SMOKE: "1" },
 });
 
 child.on("exit", (code) => process.exit(code ?? 0));

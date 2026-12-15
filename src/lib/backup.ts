@@ -4,7 +4,7 @@ export function downloadBackup(contents: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `stratusnote-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `scribehydra-backup-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   URL.revokeObjectURL(url);
 }

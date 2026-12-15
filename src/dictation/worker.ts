@@ -5,7 +5,7 @@ import { getDictationBridge, type WorkerCommand } from "../lib/dictationBridge";
 import { prepareModel, transcribeBlob, useAsrDiskCache, type ModelSize } from "../lib/localAsr";
 
 const bridge = getDictationBridge();
-const PROBE_URL = "https://huggingface.co/stratusnote/selftest/probe.txt";
+const PROBE_URL = "https://huggingface.co/scribehydra/selftest/probe.txt";
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 

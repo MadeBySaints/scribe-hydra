@@ -37,7 +37,7 @@ class DictationWorker {
       show: false,
       skipTaskbar: true,
       backgroundColor: "#0d0b14",
-      title: "StratusNote dictation engine",
+      title: "ScribeHydra dictation engine",
       webPreferences: {
         preload: this.preloadPath,
         contextIsolation: true,

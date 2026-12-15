@@ -43,7 +43,7 @@ async function insertText(text, options = {}) {
   const previous = clipboard.readText();
   clipboard.writeText(value);
 
-  const tempFile = path.join(os.tmpdir(), `stratusnote-${process.pid}-${Date.now()}.txt`);
+  const tempFile = path.join(os.tmpdir(), `scribehydra-${process.pid}-${Date.now()}.txt`);
   fs.writeFileSync(tempFile, value, "utf8");
 
   try {
@@ -91,7 +91,7 @@ async function readSelection() {
   if (!script) return "";
 
   const previous = clipboard.readText();
-  const marker = `stratusnote-selection-${Date.now()}`;
+  const marker = `scribehydra-selection-${Date.now()}`;
   try {
     clipboard.writeText(marker);
   } catch {

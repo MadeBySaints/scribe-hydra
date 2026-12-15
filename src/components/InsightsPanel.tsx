@@ -147,7 +147,7 @@ export function InsightsPanel({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    window.stratusnote
+    window.scribehydra
       ?.llmStatus?.()
       .then((status) => {
         if (!cancelled) setLlm(status);
@@ -262,8 +262,8 @@ export function InsightsPanel({
   };
 
   const openDictationSettings = () => {
-    if (window.stratusnoteDictation?.openSettings) {
-      void window.stratusnoteDictation.openSettings();
+    if (window.scribehydraDictation?.openSettings) {
+      void window.scribehydraDictation.openSettings();
       return;
     }
     onOpenSettings();
@@ -274,7 +274,7 @@ export function InsightsPanel({
       onToast("Write or dictate something first.");
       return;
     }
-    const bridge = window.stratusnote;
+    const bridge = window.scribehydra;
     if (!bridge?.llmEdit) {
       onToast("AI edits run in the desktop app, with your own provider key.");
       return;
