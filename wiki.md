@@ -1138,7 +1138,7 @@ _Lore maintains this section. Anything outside the lore markers is left alone._
 
 ## Decisions and notes
 
-- **15 Dec 2026** — Renamed the app from StratusNote to ScribeHydra (2026-12-15, owner decision). The old app had no downloads, so no migration and no legacy support; nothing may reference the old name. Logo: public/scribehydra-logo.png, icons built by scripts/make-icons.py. Version 1.1.0. Releases are an unsigned installer and portable exe built by .github/workflows/release.yml into a draft release. Repo slug scribe-hydra. The in-app dictation shortcut (Ctrl+Space) was committed first as its own commit.
+- **15 Dec 2026** — Renamed the app to ScribeHydra (2026-12-15, owner decision). The previous name had no downloads, so no migration and no legacy support; nothing may reference the old name. Logo: public/scribehydra-logo.png, icons built by scripts/make-icons.py. Version 1.1.0. Releases are an unsigned installer and portable exe built by .github/workflows/release.yml into a draft release. Repo slug scribe-hydra. The in-app dictation shortcut (Ctrl+Space) was committed first as its own commit.
 
 ## Recent sessions
 
