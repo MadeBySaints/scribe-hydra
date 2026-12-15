@@ -98,7 +98,7 @@ it runs with no window at all — just the tray icon.
 | Tray menu | Pause/resume dictation, start at login, open the workspace, settings, recent dictations, about, exit. |
 | Recent dictations | Tray → Recent dictations copies one; "Paste last transcript" inserts it again; "Send last dictation to a note" opens it in the workspace. |
 | Quick note | `Ctrl+Alt+N` opens a fresh note in the workspace from anywhere (changeable in dictation settings). |
-| Workspace shortcuts | `Ctrl+N` new note, `Ctrl+Shift+N` new meeting, `Ctrl+/` tools panel. |
+| Workspace shortcuts | `Ctrl+N` new note, `Ctrl+Shift+N` new meeting, `Ctrl+/` tools panel. `Ctrl+Space` dictates while a note has focus; Settings → General records a different chord. |
 
 While recording, a small always-on-top pill shows the mode and a timer. It never takes focus, so the paste still goes
 to the window you were typing in. A short two-note chime plays the moment the microphone is actually live, so you know

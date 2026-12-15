@@ -3,7 +3,7 @@
 This is the first file to read in a new session. Read it top to bottom, then open
 [`index.md`](./index.md) for the file/data map and [`wiki.md`](./wiki.md) for the engineering details.
 
-Last updated: **2026-12-06** · App version: **1.0.0**
+Last updated: **2026-12-08** · App version: **1.0.0**
 
 ## What this project is
 
@@ -95,7 +95,7 @@ electron/main.cjs
 
 | Data | Location | Owner file |
 | --- | --- | --- |
-| Notes + workspace settings, dictionary, snippets | `localStorage["stratusnote.v1"]` | `src/lib/store.tsx` |
+| Notes + workspace settings (incl. the in-app dictation shortcut), dictionary, snippets | `localStorage["stratusnote.v1"]` | `src/lib/store.tsx` |
 | Per-note undo/redo snapshots | `localStorage["stratusnote.history.v1"]` | `src/lib/store.tsx` |
 | Note/settings TypeScript schema | — | `src/lib/types.ts` |
 | System-wide dictation settings + API keys (safeStorage-encrypted) | `%APPDATA%\StratusNote\config.json` | `electron/dictation/config.cjs` |
@@ -253,7 +253,7 @@ of `wiki.md`. Keep links between the files working.
 | Settings panel | `src/settings/SettingsPanel.tsx`; IPC in `electron/main.cjs` |
 | Pill appearance | `src/pill/pill.ts`, `src/pill/pill.css`, `pill.cjs` |
 | Tray menu / login item | `electron/main.cjs` (`refreshTray`, `applyLoginItem`) |
-| Fix in-app dictation | `src/hooks/useDictation.ts`, `src/components/DictationBar.tsx`, `src/lib/localAsr.ts` |
+| Fix in-app dictation | `src/hooks/useDictation.ts`, `src/components/DictationBar.tsx`, `src/lib/localAsr.ts`, `src/lib/shortcuts.ts` (chord matching) |
 | Change note storage/schema | `src/lib/types.ts`, `src/lib/store.tsx`, `src/lib/sample.ts` |
 | Commands/summaries | `src/lib/commands.ts`, `src/lib/summarize.ts` |
 | Trash, undo/redo, backup, tags, pinning | `src/lib/store.tsx`, `src/components/AppShell.tsx`, `SettingsModal.tsx` (`Your data`) |

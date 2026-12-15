@@ -3,7 +3,7 @@
 Deep notes on how the app behaves, where data lives, and what to check after a change. Read
 [`AGENTS.md`](./AGENTS.md) for rules/commands and [`index.md`](./index.md) for the path map first.
 
-Last updated: **2026-12-06** · App version: **1.0.0** · Electron **45.5.0** · electron-builder **26.18.0**
+Last updated: **2026-12-08** · App version: **1.0.0** · Electron **45.5.0** · electron-builder **26.18.0**
 
 ## 1. Product shape
 
@@ -109,6 +109,7 @@ interface Settings {
   tone: Tone;
   autoClean: boolean;
   holdToDictate: boolean;
+  dictationShortcut: string; // in-app dictate chord, e.g. "Ctrl+Space"
   dictionary: DictionaryEntry[];
   snippets: Snippet[];
 }
@@ -138,6 +139,7 @@ Example persisted document:
     "tone": "neutral",
     "autoClean": true,
     "holdToDictate": true,
+    "dictationShortcut": "Ctrl+Space",
     "dictionary": [
       { "id": "dict-1", "spoken": "stratus note", "written": "StratusNote", "enabled": true }
     ],
@@ -154,6 +156,7 @@ Example persisted document:
 | `tone` | `"neutral"` |
 | `autoClean` | `true` |
 | `holdToDictate` | `true` |
+| `dictationShortcut` | `"Ctrl+Space"` |
 | `dictionary` | "stratus note" → "StratusNote"; "board hydra" → "BoardHydra" |
 | `snippets` | "my signature" → `Thanks,\nChris\nStratusNote` |
 
@@ -262,7 +265,7 @@ again) cancels the pending start, and a resolved stream is stopped immediately i
 
 ### Hotkeys (`Editor.tsx`)
 
-- `Ctrl + Space` (`Cmd` on macOS) starts/stops dictation.
+- The dictation shortcut defaults to `Ctrl + Space` and is recorded in Settings (any modifier + key, or a bare F-key).
 - `holdToDictate` on → keydown starts, keyup stops. Off → shortcut toggles.
 - Hotkeys are disabled while the settings modal is open.
 - A release while starting cancels the pending start (see above).
@@ -651,7 +654,7 @@ and `PORTABLE_EXECUTABLE_FILE` instead of `process.execPath` for a portable buil
 | --- | --- | --- |
 | pill | frameless, transparent, 320×84, `alwaysOnTop("screen-saver")`, `skipTaskbar`, `focusable: false`, `showInactive()` | Bottom-centre of the display under the cursor; never takes focus; plays the WebAudio mic-ready chime |
 | engine | hidden, `backgroundThrottling: false` | Owns mic + model; commands are serialized |
-| settings | 860×920, normal | React panel; edits a draft and saves over IPC |
+| settings | 860×920, normal | React panel with four tabs; edits a draft and saves over IPC |
 
 ### IPC (whitelisted in `electron/preload.cjs`)
 
@@ -794,6 +797,9 @@ Everything is in `src/styles.css` (no CSS modules/Tailwind).
 - **Dictation dock** — mic, status/wave/timer, interim or model progress, language select, sample link.
 - **Tools drawer** — scope badge, staged diff preview with Apply/Discard, clean up, transcript insights, recipes,
   command mode, per-note undo history, readability, note stats, settings link.
+- **Dictation settings (tray)** — a sticky tab bar (Shortcuts, Speech, Cleanup, Output) over the cards: dictation,
+  quick-note and command chords; Whisper model and microphone; LLM cleanup, dictionary/snippets, app matching and
+  vocabulary; insertion, recent transcripts and startup. Only the active tab renders; the save bar stays pinned below.
 - **Landing** — hero, dictation, cleanup demo, personalization, notetaker, command mode, privacy, free pricing, FAQ,
   footer.
 
@@ -869,8 +875,9 @@ Expected: `SMOKE:{"desktop":true,"platform":"win32",...}` and exit 0; the asar l
     but no code signing certificate is configured, and the installed shortcut shows the exe icon.
 20. **Model download from `file://` relies on remote CORS** — it was verified working, but a future CDN/HF policy change
     could break desktop speech; test local ASR when touching model URLs.
-21. **The system-wide hotkey defaults to `Ctrl+Shift+Space`.** The workspace's own shortcut is `Ctrl+Space`, which is
-    often taken by IMEs and editor completion. They are independent settings.
+21. **The system-wide hotkey defaults to `Ctrl+Shift+Space`.** The workspace's own shortcut defaults to `Ctrl+Space`
+    and is changeable in Settings, where it must carry a modifier unless it is an F-key; it is often taken by IMEs and
+    editor completion. They are independent settings.
 22. **Fn cannot be a hotkey** on standard Windows keyboards; firmware handles it before Windows sees a key.
 23. **A hotkey without a modifier is rejected** (`parseHotkey`) unless it is an F-key, Pause or ScrollLock — a bare
     letter would swallow typing system-wide.
@@ -1021,6 +1028,13 @@ Runs the daemon from inside the asar, including the copy of the helper scripts t
 
 ## 20. Changelog
 
+- **2026-12-08 (settings tabs)** — The tray dictation panel is split into four tabs — Shortcuts, Speech, Cleanup and
+  Output — instead of twelve cards in one long scroll. Only the active tab's cards are mounted, the tab bar is sticky
+  and the save bar stays pinned. The cards themselves are unchanged; `src/settings/SettingsPanel.tsx` groups them and
+  `.tabs` / `.tab` / `.tab-panel` join `settings.css`.
+- **2026-12-08 (dictation shortcut)** — The in-app dictate chord is now a setting. `Settings` gains
+  `dictationShortcut` (default `Ctrl+Space`), recorded by pressing the keys in Settings → General, matched by
+  `src/lib/shortcuts.ts`, and shown in the dock, the editor placeholder and the shortcut list.
 - **2026-12-06 (1.0.0)** — Version 1.0.0, the first stable release. No feature or schema changes: `config.json` stays at version 2,
   notes stay at `stratusnote.v1`/`stratusnote.history.v1`, and the artifact is
   `release/StratusNote-1.0.0-portable.exe`. The release audit found no tracked secrets, no production dependency

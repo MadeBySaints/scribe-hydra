@@ -4,6 +4,7 @@ import { useDictation } from "../hooks/useDictation";
 import type { DictationCommit } from "../hooks/useDictation";
 import { cleanTranscript, countWords, describeImpact, formatDuration } from "../lib/cleanup";
 import { formatDate } from "../lib/format";
+import { formatShortcut, matchesShortcut, matchesShortcutKey } from "../lib/shortcuts";
 import type { NoteHistory } from "../lib/store";
 import { titleFromText } from "../lib/summarize";
 import { MEETING_TEMPLATES } from "../lib/templates";
@@ -114,7 +115,7 @@ export function Editor({
   useEffect(() => {
     if (!hotkeysEnabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || !(event.ctrlKey || event.metaKey) || event.altKey) return;
+      if (!matchesShortcut(event, settings.dictationShortcut)) return;
       event.preventDefault();
       if (event.repeat) return;
       if (settings.holdToDictate) {
@@ -125,7 +126,7 @@ export function Editor({
       }
     };
     const onKeyUp = (event: KeyboardEvent) => {
-      if (event.code !== "Space" || !heldByKey.current) return;
+      if (!heldByKey.current || !matchesShortcutKey(event, settings.dictationShortcut)) return;
       event.preventDefault();
       heldByKey.current = false;
       stop();
@@ -144,7 +145,7 @@ export function Editor({
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [hotkeysEnabled, settings.holdToDictate, start, stop, toggle]);
+  }, [hotkeysEnabled, settings.holdToDictate, settings.dictationShortcut, start, stop, toggle]);
 
   const words = countWords(note.body);
 
@@ -411,7 +412,9 @@ export function Editor({
             placeholder={
               note.kind === "meeting"
                 ? "Start the meeting note, then dictate. Speaker labels are added for you."
-                : "Start typing, or hold Ctrl + Space and talk. The cleaned text lands here."
+                : settings.holdToDictate
+                  ? `Start typing, or hold ${formatShortcut(settings.dictationShortcut)} and talk. The cleaned text lands here.`
+                  : `Start typing, or press ${formatShortcut(settings.dictationShortcut)} to dictate. The cleaned text lands here.`
             }
             aria-label="Note body"
             spellCheck
@@ -433,6 +436,7 @@ export function Editor({
         supported={dictation.supported}
         language={settings.language}
         holdToDictate={settings.holdToDictate}
+        shortcut={settings.dictationShortcut}
         onToggle={dictation.toggle}
         onDemo={dictation.startDemo}
         onLanguage={onLanguage}
