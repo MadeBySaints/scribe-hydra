@@ -1,0 +1,117 @@
+name: Bug report
+description: "Something in ScribeHydra is broken or behaves unexpectedly."
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Never paste an API key, private notes or transcripts. Logs and the About box can contain your Windows user name in file paths, so remove it first.
+
+        **Do not post passwords, tokens, API keys or personal data.** Issues are public.
+
+        **Do not report security problems here.** Use the [private security form](https://hydrasoftware.dev/contact?reason=security&project=scribehydra) or email scribehydra-reports@hydrasoftware.dev.
+  - type: input
+    id: version
+    attributes:
+      label: "ScribeHydra version"
+      description: "Right-click the tray icon, then About ScribeHydra."
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: "Build"
+      options:
+        - "Windows installer"
+        - "Windows portable"
+        - "Built from source"
+        - "Browser (development preview)"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Operating system"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: os_version
+    attributes:
+      label: "Windows version"
+      placeholder: "Windows 11 24H2, x64"
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Which part"
+      options:
+        - "Dictation into other apps"
+        - "Command mode (edit by voice)"
+        - "Notes and meetings workspace"
+        - "Clean-up with an AI provider"
+        - "Tray, settings or hotkeys"
+        - "Model download or speech accuracy"
+        - "Install or startup"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: "Speech model and language"
+      description: "From Settings, if speech is affected."
+      placeholder: "small, English"
+  - type: input
+    id: hardware
+    attributes:
+      label: "Microphone and graphics card"
+      description: "If speech, audio or speed is affected."
+  - type: input
+    id: target
+    attributes:
+      label: "App you were dictating into"
+      description: "If pasting text is affected."
+      placeholder: "Notepad"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      description: "The smallest sequence that shows the problem."
+      placeholder: |
+        1. Hold the hotkey ...
+        2. Say ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What you expected"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "What happened"
+      description: "Include any message the app showed."
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: "Screenshots, logs or sample files"
+      description: "The tray menu has Open logs. Read a log before attaching it."
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: "I searched existing issues for the same problem."
+          required: true
+        - label: "This report contains no passwords, tokens, personal data or security vulnerability details."
+          required: true
