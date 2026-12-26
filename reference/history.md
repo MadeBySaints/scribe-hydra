@@ -16,6 +16,10 @@ this file when you need prior evidence or an older decision.
 
 ## Changelog
 
+- **2026-12-26 (1.2.1, docs housekeeping)** — Version bumped to 1.2.1 for the documentation restructure (root
+  `index.md` and `wiki.md`, topic notes in `reference/`, `.brainhydra` memory and hooks removed); no code or app
+  behavior changed. `release-notes/v1.2.1.md` is the future tag body.
+
 - **2026-12-24 (docs housekeeping)** — Restored root `index.md` (code locator: project map, task → entry points, data
   locations) and root `wiki.md` (current state and topic map), and split the detailed engineering notes into
   `reference/` (workspace, speech, dictation, windows helpers, LLM, architecture, testing, gotchas, this history).

@@ -123,7 +123,7 @@ APIs and no raw `ipcRenderer` in any renderer.
 }
 ```
 
-- Portable artifact: `release/ScribeHydra-1.2.0-portable.exe`.
+- Portable artifact: `release/ScribeHydra-1.2.1-portable.exe`.
 - Unpacked runtime: `release/win-unpacked/`; the asar contains only `dist/`, `electron/` and `package.json` —
   including the four HTML pages, `public/` (logo, favicons and the bundled `ort/` WASM runtime) and
   `electron/assets/tray.png` plus the `.ps1` helpers (copied out at runtime).

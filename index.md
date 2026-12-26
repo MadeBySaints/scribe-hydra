@@ -1,10 +1,10 @@
 # ScribeHydra — code locator
 
-Snapshot from 2026-12-24; verify against source. Start with [AGENTS.md](AGENTS.md), then [wiki.md](wiki.md) if needed.
+Snapshot from 2026-12-26; verify against source. Start with [AGENTS.md](AGENTS.md), then [wiki.md](wiki.md) if needed.
 Search named symbols, not whole trees. Topic notes are in `reference/`; load only the one you need (topic table in
 [wiki.md](wiki.md#topic-references-only-when-relevant)).
 
-Last updated: **2026-12-24** · App version: **1.2.0**
+Last updated: **2026-12-26** · App version: **1.2.1**
 
 ## Project map
 
