@@ -91,7 +91,7 @@ chose, and only when you enable the LLM pass or click an AI edit in the workspac
 
 | Build | Engine | Audio |
 | --- | --- | --- |
-| Desktop (Electron) | Whisper via Transformers.js, WASM, models from Hugging Face | Stays on the machine |
+| Desktop (Electron) | Whisper via Transformers.js (WebGPU on a graphics card, WASM on the CPU), models from Hugging Face | Stays on the machine |
 | Web browser | Web Speech API | Handled by the browser (in Chrome, Google's speech service) |
 
 Model sizes: `tiny`, `base`, `small`, `medium` and `turbo` (large-v3-turbo). Downloads are about 40 / 75 / 240 / 940 /
