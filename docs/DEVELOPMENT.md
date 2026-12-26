@@ -24,7 +24,7 @@ npm run desktop:tray   # same, but starts in the tray with no window
 npm run desktop:build
 ```
 
-The portable executable is written to `release/ScribeHydra-1.2.0-portable.exe`. It needs no installer: double-click to
+The portable executable is written to `release/ScribeHydra-1.2.1-portable.exe`. It needs no installer: double-click to
 run; notes, settings and models live in `%APPDATA%\ScribeHydra`.
 
 The optional installer (Start Menu entry, uninstaller, optional startup shortcut) installs per user, so there is no
@@ -34,7 +34,7 @@ administrator prompt:
 npm run desktop:build
 # Inno Setup 6 (free, jrsoftware.org):
 iscc installer\scribehydra.iss
-# -> release\ScribeHydra-1.2.0-setup.exe
+# -> release\ScribeHydra-1.2.1-setup.exe
 ```
 
 ## Releases

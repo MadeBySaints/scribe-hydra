@@ -1,14 +1,16 @@
 # ScribeHydra wiki — current state and topic map
 
-Source snapshot: 2026-12-24. Rules: [AGENTS.md](AGENTS.md). Code locator: [index.md](index.md). This is a routing
+Source snapshot: 2026-12-26. Rules: [AGENTS.md](AGENTS.md). Code locator: [index.md](index.md). This is a routing
 document, not a full wiki dump. Read only the relevant linked file or heading. Historical notes and counts are not
 current measurements.
 
-## Current state (2026-12-24)
+## Current state (2026-12-26)
 
-- App version **1.2.0** (`package.json`). Latest release **v1.2.0**: on-device speech on the graphics card (WebGPU with
-  automatic CPU fallback), the Turbo model, a Speech engine setting and Transformers.js 4; see
-  [release-notes/v1.2.0.md](release-notes/v1.2.0.md). Windows files are unsigned; SmartScreen warns on first run.
+- App version **1.2.1** (`package.json`), a documentation-only bump from 1.2.0. Latest published release **v1.2.0**:
+  on-device speech on the graphics card (WebGPU with automatic CPU fallback), the Turbo model, a Speech engine setting
+  and Transformers.js 4; see [release-notes/v1.2.0.md](release-notes/v1.2.0.md). The `v1.2.1` tag is not cut yet; when
+  cut, its release body is [release-notes/v1.2.1.md](release-notes/v1.2.1.md). Windows files are unsigned; SmartScreen
+  warns on first run.
 - Release files come from the public `release.yml` workflow on a `v*` tag as a **draft**: portable exe, Inno Setup
   installer and `SHA256SUMS.txt`. A maintainer reviews and publishes the draft.
 - Installer checked on Windows 11 on 2026-12-24: silent install under `%LOCALAPPDATA%\Programs\ScribeHydra`; Start Menu

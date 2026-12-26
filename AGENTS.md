@@ -5,7 +5,7 @@ locator (project map, task → entry points, data locations) and [`wiki.md`](./w
 map. Load only the linked `reference/` note you need, then the named code and functions. Do not preload
 `reference/history.md` or scan the whole repo. Code is truth; the wiki is a dated snapshot.
 
-Last updated: **2026-12-24** · App version: **1.2.0**
+Last updated: **2026-12-26** · App version: **1.2.1**
 
 ## What this project is
 
