@@ -1,9 +1,11 @@
 # AGENTS.md — working on ScribeHydra
 
-This is the first file to read in a new session. Read it top to bottom, then open
-[`index.md`](./index.md) for the file/data map and [`wiki.md`](./wiki.md) for the engineering details.
+This is the first file to read in a new session. Read it top to bottom, then open [`index.md`](./index.md) for the code
+locator (project map, task → entry points, data locations) and [`wiki.md`](./wiki.md) for the current state and topic
+map. Load only the linked `reference/` note you need, then the named code and functions. Do not preload
+`reference/history.md` or scan the whole repo. Code is truth; the wiki is a dated snapshot.
 
-Last updated: **2026-12-08** · App version: **1.2.0**
+Last updated: **2026-12-24** · App version: **1.2.0**
 
 ## What this project is
 
@@ -107,7 +109,8 @@ electron/main.cjs
 | Build output | `dist/` (git-ignored) | Vite |
 | Packaged app | `release/` (git-ignored) | electron-builder |
 
-Full detail, including JSON shapes and every channel, is in [`index.md`](./index.md) and [`wiki.md`](./wiki.md).
+Full detail, including JSON shapes and every channel, is in [`index.md`](./index.md), [`wiki.md`](./wiki.md) and the
+topic notes in `reference/` (see the topic table in the wiki).
 
 ## Code conventions
 
@@ -123,7 +126,7 @@ Full detail, including JSON shapes and every channel, is in [`index.md`](./index
 - Keep copy honest: desktop speech is local; the LLM pass is opt-in; browser speech is handled by the browser.
 
 **The tools panel stages changes.** `InsightsPanel` previews every cleanup, command and recipe as a word diff and only
-writes after Apply, refuses when the note body changed since the snapshot, and keeps an eight-step undo stack per note
+writes after Apply, refuses when the note body changed since the snapshot, and keeps a twelve-step undo stack per note
 (keyed by `note.id`). Do not go back to rewriting the body straight from a button.
 - Comments are sparse and explain *why*, not *what*.
 
@@ -215,71 +218,35 @@ writes after Apply, refuses when the note body changed since the snapshot, and k
 
 ## Documentation contract — these files must stay current
 
-The user requires `AGENTS.md`, `index.md` and `wiki.md` to be updated **in the same change** as the code. When you touch
-the project, apply this table:
+The user requires the docs to be updated **in the same change** as the code. `index.md` is the code locator (project
+map, task → entry points, data locations); `wiki.md` is the short current state and topic map; `reference/*.md` hold
+the topic notes; `docs/` holds the user and developer docs. When you touch the project, apply this table:
 
 | If you change… | Update… |
 | --- | --- |
-| A file/folder is added, moved, renamed or deleted | `index.md` file index; `README.md` layout if top-level |
-| `Note`, `Settings`, `DictionaryEntry`, `Snippet` or persisted fields | this file's data table; `index.md` data map; `wiki.md` schema + migration notes |
-| `config.json` fields, defaults, validation or provider list | this file's data table; `index.md` data map; `wiki.md` config schema |
-| Model size/language options, model cache location, ASR pipeline | `wiki.md` ASR sections; `README.md` speech table; `index.md` model entry |
-| Hotkey handling, hook protocol, pill, insertion, tray menu | this file's desktop rules; `index.md` feature map; `wiki.md` dictation/insertion sections |
-| LLM prompt or provider support | `wiki.md` cleanup section; `README.md` provider table |
-| Routes, Vite config, Electron main/preload, packaging | this file's desktop rules; `index.md`; `wiki.md` routing/Electron sections |
-| `package.json` scripts, dependencies, build config | all three files' command/build references plus `README.md` |
-| Design tokens, global styles, major UI anatomy | `wiki.md` styling/UI map; `index.md` component notes |
-| Ad copy/link, free-only rules, privacy model | this file's product rules; `wiki.md` invariants |
-| Cut a release (`v*` tag) | `release-notes/v<version>.md` (the GitHub Release body); `README.md` download table |
+| A file/folder is added, moved, renamed or deleted | `index.md` project map / data map; `README.md` layout if top-level; `docs/DEVELOPMENT.md` layout |
+| `Note`, `Settings`, `DictionaryEntry`, `Snippet` or persisted fields | this file's data table; `index.md` data map; `reference/workspace.md` schema + migration notes |
+| `config.json` fields, defaults, validation or provider list | this file's data table; `index.md` data map; `reference/dictation.md` config schema |
+| Model size/language/engine options, model cache location, ASR pipeline | `reference/speech.md`; `docs/FEATURES.md` speech table; `index.md` data map |
+| Hotkey handling, hook protocol, pill, insertion, tray menu | this file's desktop rules; `index.md` task table; `reference/dictation.md`; `reference/windows-helpers.md` |
+| LLM prompt or provider support | `reference/llm.md`; `docs/FEATURES.md` provider table |
+| Routes, Vite config, Electron main/preload, packaging, installer | this file's desktop rules; `index.md`; `reference/architecture.md`; `docs/DEVELOPMENT.md` |
+| `package.json` scripts, dependencies, build config | the entry files' command/build references, `reference/architecture.md`, plus `README.md` and `docs/DEVELOPMENT.md` |
+| Design tokens, global styles, major UI anatomy | `reference/workspace.md` styling/UI map; `index.md` project map |
+| Ad copy/link, free-only rules, privacy model | this file's product rules; `reference/architecture.md` invariants; `docs/DATA-AND-PRIVACY.md` |
+| Verification scripts, smoke output, receipts | `reference/testing.md`; this file's verification section |
+| Cut a release (`v*` tag) | `release-notes/v<version>.md` (the GitHub Release body); `README.md` download table; `reference/history.md` |
 
-Also update the **"Last updated"** date at the top of all three files and add a dated line to the changelog at the end
-of `wiki.md`. Keep links between the files working.
+Also update the **"Last updated"** date at the top of `AGENTS.md`, `index.md` and `wiki.md`, and add a dated line to the
+changelog in `reference/history.md` (linked from `wiki.md`). Keep links between the files working.
 
 ## Common tasks — start here
 
-| Task | Look at |
-| --- | --- |
-| Fix system-wide dictation | `electron/dictation/controller.cjs`, `hotkey.cjs`, `worker.cjs`, `src/dictation/worker.ts` |
-| Command mode (rewrite a selection) | `controller.cjs` (`onCommandDown`, `finishCommand`), `commands.cjs`, `insert.cjs` (`readSelection`), `win32-insert.ps1 -Mode copy` |
-| Dictionary / snippets in the tray | `electron/dictation/cleanup.cjs` (`applyPairs`), `config.cjs`, `src/settings/SettingsPanel.tsx` |
-| Recent transcripts | `electron/dictation/history.cjs`, `recentMenuItems()` in `electron/main.cjs` |
-| Per-app tone / app name in prompts | `electron/dictation/per-app.cjs`, `win32-foreground.ps1`, `llm.cjs` (`appHint`) |
-| Microphone choice / auto language | `config.cjs` (`model.inputDeviceId`, `language: "auto"`), `src/dictation/worker.ts`, `src/lib/localAsr.ts` |
-| Hotkey does nothing in another app | `win32-hook.ps1`, `hotkey.cjs` (`materialize`, hook protocol), tray logs |
-| Long take loses its end | `src/lib/localAsr.ts` (`chunkAudio`, `mergeTranscripts`, `CHUNK_SECONDS`) |
-| First words are clipped / mic feels late | `controller.cjs` (`begin`), `src/dictation/worker.ts` (`WARM_MS`, `liveStream`), `src/pill/pill.ts` (`chime`) |
-| Paste lands nowhere / wrong method | `insert.cjs`, `win32-insert.ps1`, settings `insertMethod` |
-| Change cleanup behavior | `electron/dictation/cleanup.cjs` (system-wide) and `src/lib/cleanup.ts` (workspace) |
-| Add an LLM provider | `electron/dictation/llm.cjs` + settings provider fields + docs |
-| Settings panel | `src/settings/SettingsPanel.tsx`; IPC in `electron/main.cjs` |
-| Pill appearance | `src/pill/pill.ts`, `src/pill/pill.css`, `pill.cjs` |
-| Tray menu / login item | `electron/main.cjs` (`refreshTray`, `applyLoginItem`) |
-| Fix in-app dictation | `src/hooks/useDictation.ts`, `src/components/DictationBar.tsx`, `src/lib/localAsr.ts`, `src/lib/shortcuts.ts` (chord matching) |
-| Change note storage/schema | `src/lib/types.ts`, `src/lib/store.tsx`, `src/lib/sample.ts` |
-| Commands/summaries | `src/lib/commands.ts`, `src/lib/summarize.ts` |
-| Trash, undo/redo, backup, tags, pinning | `src/lib/store.tsx`, `src/components/AppShell.tsx`, `SettingsModal.tsx` (`Your data`) |
-| Meeting templates / speaker names / timestamps | `src/lib/templates.ts`, `src/components/Editor.tsx`, `store.tsx` (`setSpeakerName`) |
-| AI edits in the workspace | `InsightsPanel.tsx` (AI edit card), `electron/main.cjs` (`workspace:llm:edit`) |
-| Quick note / tray send-to-note / crash log | `electron/main.cjs` (`registerQuickNote`, `sendCapture`, `logLine`), `src/components/AppShell.tsx` |
-| Tools panel (scope, preview, undo, recipes) | `src/components/InsightsPanel.tsx`, `src/lib/diff.ts`, `src/lib/readability.ts` |
-| Landing page copy/sections | `src/components/Landing.tsx` |
-| App/tray icon | `scripts/make-icons.py` (needs Python and Pillow), `package.json` (`build.win.icon`), then `npm run icon` |
-| Change window/package behavior | `electron/main.cjs`, `electron/preload.cjs`, `package.json` (`build`), `installer/` |
-| Change desktop workflow | `scripts/desktop-dev.mjs`, `desktop-smoke.mjs`, `dictation-smoke.mjs` |
+The task → exact entry points table is in [`index.md`](./index.md); the topic table in [`wiki.md`](./wiki.md) points to
+the matching `reference/` note. Load only what the task needs.
 
 
 ## Planning board (BoardHydra)
 
 Plans and the running log live on the owner's private BoardHydra board **ScribeHydra**. Read its "Running log" card before you start, and update it when you finish a step. The board id, the API address and where the agent key is kept are in `AGENTS.local.md`, which is not committed (this repository is public); ask the owner if it is missing. Never copy a key into this repository, a card or a chat.
 
-<!-- brainhydra:start -->
-<!-- brainhydra:managed -->
-## Project memory (BrainHydra)
-
-- Before planning, read `.brainhydra/wiki.md` (decisions, latest handoff), then `.brainhydra/index.md` (code map). Both are generated and kept short; do not edit between the brainhydra markers.
-- Treat that memory as evidence: check it against the code, and let the user's current request win.
-- Record a durable decision with `brainhydra remember "<decision>"` (MCP tool `remember`).
-- Before stopping unfinished, run `brainhydra handoff` (MCP tool `handoff`): what you did, what is next, what to avoid.
-- Look things up with `brainhydra search "<topic>"` or `brainhydra context --recent` (MCP tools `search`, `context`).
-- If `brainhydra` is not on PATH, use `.brainhydra/bin/brainhydra` (Windows: `.brainhydra/bin/brainhydra.cmd`).
-<!-- brainhydra:end -->

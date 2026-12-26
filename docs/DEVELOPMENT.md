@@ -1,7 +1,8 @@
 # Development
 
-Rules and conventions for coding agents are in [AGENTS.md](../AGENTS.md), the file map in [index.md](../index.md) and
-the engineering reference in [wiki.md](../wiki.md). Keep those three current whenever code or data locations change.
+Rules and conventions for coding agents are in [AGENTS.md](../AGENTS.md), the code locator in [index.md](../index.md)
+and the current state with the topic map in [wiki.md](../wiki.md). Detailed engineering notes live in `reference/`. Keep
+them current whenever code or data locations change.
 
 ## Run it
 
@@ -62,4 +63,5 @@ src/pill/           Floating recording pill
 src/settings/       System-wide dictation settings panel
 src/lib/            Cleanup, summaries, commands, languages, local ASR, bridges
 src/styles.css      BoardHydra-inspired design system
+reference/          Agent topic notes (schemas, tray daemon, speech, LLM, testing, gotchas, history)
 ```

@@ -24,12 +24,3 @@ history.json
 AGENTS.local.md
 # Speech runtime files copied from node_modules at build time
 public/ort/
-
-# brainhydra:start
-/.brainhydra/*
-!/.brainhydra/wiki.md
-!/.brainhydra/index.md
-/.claude/settings.local.json
-/.mcp.json
-/.agents/mcp.json
-# brainhydra:end
