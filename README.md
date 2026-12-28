@@ -81,3 +81,5 @@ Details, including where each file is kept, are in [docs/DATA-AND-PRIVACY.md](do
 
 ScribeHydra is a [Hydra Software](https://hydrasoftware.dev) product, built with [Electron](https://www.electronjs.org/),
 React and [Transformers.js](https://github.com/xenova/transformers.js) running Whisper.
+
+The source code is released under the [MIT License](./LICENSE).

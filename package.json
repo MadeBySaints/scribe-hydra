@@ -4,6 +4,7 @@
   "version": "1.2.1",
   "description": "Free desktop dictation and notetaker, with on-device Whisper transcription.",
   "author": "Hydra Software",
+  "license": "MIT",
   "homepage": "https://hydrasoftware.dev/scribehydra",
   "repository": {
     "type": "git",
