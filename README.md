@@ -74,8 +74,9 @@ Details, including where each file is kept, are in [docs/DATA-AND-PRIVACY.md](do
 
 - **Something wrong?** Open an [issue](https://github.com/MadeBySaints/scribe-hydra/issues/new). Please do not paste
   API keys or private notes into it.
-- **Want to help?** Developers can find the commands in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), the rules in
-  [AGENTS.md](AGENTS.md), the file map in [index.md](index.md) and notes in [wiki.md](wiki.md).
+- **Want to help?** Building from source needs Node.js 22.12 or newer and npm. Developers can find the commands in
+  [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), the rules in [AGENTS.md](AGENTS.md), the file map in [index.md](index.md)
+  and notes in [wiki.md](wiki.md).
 
 ## License and credits
 

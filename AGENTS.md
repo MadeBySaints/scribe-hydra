@@ -45,7 +45,7 @@ ScribeHydra is a free dictation and notetaker app for Windows with a BoardHydra-
 
 | Command | What it does |
 | --- | --- |
-| `npm install` | Install dependencies (Node + npm required). |
+| `npm install` | Install dependencies (Node.js 22.12 or newer and npm required; see `engines` in `package.json`). |
 | `npm run dev` | Vite dev server at `http://127.0.0.1:5173` (strict host, port 5173). |
 | `npm run typecheck` | `tsc --noEmit`. Run after every code change. |
 | `npm run build` | Typecheck + production build into `dist/` (four HTML entries). |

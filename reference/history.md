@@ -16,6 +16,16 @@ this file when you need prior evidence or an older decision.
 
 ## Changelog
 
+- **2026-12-28 (v1.2.1 released)** — PR #6 merged into `main`; tag `v1.2.1` pushed and the GitHub Release published
+  with the unsigned portable exe, installer and `SHA256SUMS.txt`. `release-notes/v1.2.1.md` is the release body.
+
+- **2026-12-28 (post-1.2.1 fixes)** — Bug-report form placeholder updated to 1.2.1. `package.json` declares
+  `engines.node >= 22.12.0` (required by Electron's build tooling) and the developer docs state it. Landing page promo
+  copy now matches the app: the hero CTA says "See what’s included" (there are no plans), the shortcut stat shows the
+  system-wide `Ctrl+Shift+Space` and dictation into other apps, the dictation card mentions the tray and the in-app
+  `Ctrl+Space` chord, the FAQ states there is no phone app, and the personalization title no longer says the app
+  learns. The README landing screenshot was retaken. No app behavior or data changed.
+
 - **2026-12-28 (1.2.1, pre-release fixes)** — Corrected privacy and deletion copy in the seeded welcome note, landing
   page and Settings: speech stays local, optional LLM cleanup and AI edits use only the provider the user configures,
   delete moves a note to Trash, and the Whisper model downloads on first use. Added the MIT license, expanded

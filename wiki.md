@@ -6,12 +6,13 @@ current measurements.
 
 ## Current state (2026-12-28)
 
-- App version **1.2.1** (`package.json`), not yet released. On top of 1.2.0 it adds the docs restructure, corrected
-  privacy, delete and model-download copy in the app and landing page, and the MIT license. Latest published release
-  **v1.2.0**: on-device speech on the graphics card (WebGPU with automatic CPU fallback), the Turbo model, a Speech
-  engine setting and Transformers.js 4; see [release-notes/v1.2.0.md](release-notes/v1.2.0.md). The `v1.2.1` tag is not
-  cut yet; when cut, its release body is [release-notes/v1.2.1.md](release-notes/v1.2.1.md). Windows files are
-  unsigned; SmartScreen warns on first run.
+- App version **1.2.1** (`package.json`), released as **v1.2.1** on 2026-12-28
+  ([release-notes/v1.2.1.md](release-notes/v1.2.1.md)): docs restructure, corrected privacy, delete and
+  model-download copy in the app and landing page, and the MIT license. Later commits on `main` (not in a release
+  yet) fix the bug-report form version placeholder, the Node.js 22.12 requirement (`engines` and docs) and landing
+  promo copy (no plans, no phone app, correct shortcuts, system-wide dictation). 1.2.0 added on-device speech on the
+  graphics card (WebGPU with automatic CPU fallback), the Turbo model, a Speech engine setting and Transformers.js 4;
+  see [release-notes/v1.2.0.md](release-notes/v1.2.0.md). Windows files are unsigned; SmartScreen warns on first run.
 - Release files come from the public `release.yml` workflow on a `v*` tag as a **draft**: portable exe, Inno Setup
   installer and `SHA256SUMS.txt`. A maintainer reviews and publishes the draft.
 - Installer checked on Windows 11 on 2026-12-24: silent install under `%LOCALAPPDATA%\Programs\ScribeHydra`; Start Menu

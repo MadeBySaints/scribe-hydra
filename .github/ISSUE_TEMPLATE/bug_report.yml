@@ -16,7 +16,7 @@ body:
     attributes:
       label: "ScribeHydra version"
       description: "Right-click the tray icon, then About ScribeHydra."
-      placeholder: "1.2.0"
+      placeholder: "1.2.1"
     validations:
       required: true
   - type: dropdown

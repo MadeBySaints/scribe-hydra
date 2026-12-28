@@ -158,7 +158,8 @@ APIs and no raw `ipcRenderer` in any renderer.
 
 ### CI (`.github/workflows/`)
 
-- `build.yml`: on pushes to `main`, pull requests and `workflow_dispatch` on `windows-latest` (Node 22): `npm ci`,
+- `build.yml`: on pushes to `main`, pull requests and `workflow_dispatch` on `windows-latest` (Node 22; `engines`
+  requires 22.12 or newer): `npm ci`,
   `npm run typecheck`, `npm run desktop:build`, then uploads `release/*-portable.exe` as the `ScribeHydra-windows-x64`
   artifact (14 days). It uses only the workflow `GITHUB_TOKEN`.
 - `release.yml`: on a `v*` tag or manual dispatch with an existing tag. Checks that the tag equals

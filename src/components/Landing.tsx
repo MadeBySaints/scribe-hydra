@@ -59,7 +59,7 @@ export function Landing({ onStart }: LandingProps) {
               Start free <Icon name="arrow" size={18} />
             </button>
             <a className="btn outline big" href="#pricing">
-              See the plans
+              See what’s included
             </a>
           </div>
           <p className="hero-trust">
@@ -142,8 +142,8 @@ export function Landing({ onStart }: LandingProps) {
               <span>Switch the language, keep everything else the same.</span>
             </div>
             <div className="stat">
-              <strong>1 shortcut</strong>
-              <span>Hold Ctrl + Space, talk, release. The cleaned text appears.</span>
+              <strong>In any app</strong>
+              <span>Hold Ctrl + Shift + Space, talk, release. The cleaned text lands at your cursor.</span>
             </div>
             <div className="stat">
               <strong>$0 forever</strong>
@@ -169,8 +169,8 @@ export function Landing({ onStart }: LandingProps) {
                 </span>
                 <h3>Dictate where you write</h3>
                 <p>
-                  Press the mic or hold Ctrl + Space. The cleaned text lands in the note you have open. Install the
-                  desktop app once, then it opens like any other program.
+                  Hold Ctrl + Shift + Space in any app and the cleaned text appears at your cursor. In a note, press
+                  the mic or hold Ctrl + Space. The desktop app lives in the tray, ready wherever you type.
                 </p>
               </article>
               <article className="feature">
@@ -290,9 +290,9 @@ export function Landing({ onStart }: LandingProps) {
           <div className="wrap">
             <div className="section-head">
               <p className="eyebrow">Personalize</p>
-              <h2 className="section-title">It learns how you talk, and how you sign off.</h2>
+              <h2 className="section-title">Set your words once. Sound like you every time.</h2>
               <p className="section-lede">
-                Your vocabulary, your shortcuts and your tone. Set them once and every note sounds like you wrote it
+                Your vocabulary, your snippets and your tone. Set them once and every note sounds like you wrote it
                 on a good day.
               </p>
             </div>
@@ -638,9 +638,9 @@ export function Landing({ onStart }: LandingProps) {
               <details>
                 <summary>Can I use it on my phone?</summary>
                 <p>
-                  The packaged app is for Windows. The same interface also runs in a modern desktop browser if you
-                  prefer. On Android Chrome, dictation uses the browser speech engine; on iPhone, Safari’s speech
-                  support varies, so the sample and manual editing are there as a fallback.
+                  No. ScribeHydra is a Windows desktop app, and there is no phone app. The same interface also runs
+                  in a desktop browser for preview and development, where dictation uses the browser’s speech engine
+                  instead of the on-device Whisper model.
                 </p>
               </details>
               <details>

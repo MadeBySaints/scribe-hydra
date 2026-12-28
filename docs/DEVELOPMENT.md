@@ -6,6 +6,8 @@ them current whenever code or data locations change.
 
 ## Run it
 
+You need Node.js 22.12 or newer and npm. `package.json` declares this in `engines`.
+
 ```bash
 npm install
 npm run dev            # website + workspace at http://127.0.0.1:5173
