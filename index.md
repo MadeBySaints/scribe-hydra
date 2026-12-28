@@ -1,10 +1,10 @@
 # ScribeHydra — code locator
 
-Snapshot from 2026-12-26; verify against source. Start with [AGENTS.md](AGENTS.md), then [wiki.md](wiki.md) if needed.
+Snapshot from 2026-12-28; verify against source. Start with [AGENTS.md](AGENTS.md), then [wiki.md](wiki.md) if needed.
 Search named symbols, not whole trees. Topic notes are in `reference/`; load only the one you need (topic table in
 [wiki.md](wiki.md#topic-references-only-when-relevant)).
 
-Last updated: **2026-12-26** · App version: **1.2.1**
+Last updated: **2026-12-28** · App version: **1.2.1**
 
 ## Project map
 
@@ -25,13 +25,14 @@ Last updated: **2026-12-26** · App version: **1.2.1**
 | `docs/` | User and developer docs (`FEATURES`, `DATA-AND-PRIVACY`, `LIMITATIONS`, `DEVELOPMENT`, screenshots) |
 | `reference/` | Agent topic notes: workspace, speech, dictation, Windows helpers, LLM, architecture, testing, gotchas, history |
 | `release-notes/` | One note per version tag, used as the GitHub Release body |
+| `LICENSE` | MIT license terms |
 | `.github/workflows/` | `build.yml` (typecheck + portable build), `release.yml` (draft release: portable exe, installer, checksums) |
 | `index.html`, `settings.html`, `pill.html`, `dictation.html` | Four Vite HTML entries |
 | `vite.config.ts`, `tsconfig.json`, `package.json` | Build/dev config, strict TypeScript, scripts, electron-builder config |
 
-Not present: unit tests, linter config, license file, backend, database, env files, secrets. Verification is
-`typecheck`, `build`, `desktop:smoke`, `dictation:smoke`, the GitHub Actions builds and targeted manual checks; see
-[reference/testing.md](reference/testing.md).
+Not present: unit tests, linter config, backend, database, env files, secrets. Released under the
+[MIT License](LICENSE). Verification is `typecheck`, `build`, `desktop:smoke`, `dictation:smoke`, the GitHub Actions
+builds and targeted manual checks; see [reference/testing.md](reference/testing.md).
 
 ## Task → exact entry points
 

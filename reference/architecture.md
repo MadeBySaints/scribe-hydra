@@ -1,6 +1,6 @@
 # Architecture, Electron shell and packaging
 
-Snapshot notes through 2026-12-24; verify current code and dates. Read only relevant headings. See [entry wiki](../wiki.md).
+Snapshot notes through 2026-12-28; verify current code and dates. Read only relevant headings. See [entry wiki](../wiki.md).
 
 ## Product shape
 
@@ -9,8 +9,9 @@ Snapshot notes through 2026-12-24; verify current code and dates. Read only rele
 - The same executable is also a system-wide dictation tool: tray icon, global hotkey, on-device transcription and
   paste-at-the-caret in any app. `--tray` runs it with no workspace window.
 - The same React app runs in a browser for development. Browser dictation uses Web Speech; desktop dictation uses a
-  bundled local Whisper model.
-- Everything except speech recognition (desktop) and the landing page's demo text runs locally. There is no backend.
+  local Whisper model that downloads on first use and is cached on the device.
+- Notes, deterministic cleanup and the other workspace tools run locally; optional LLM cleanup and AI edits send text
+  only to the provider the user configures. There is no backend.
 - Network use is limited to Google Fonts (`index.html`), the Whisper model/tokenizer files (Hugging Face) on first use,
   the browser's speech service in the web build, the LLM provider the user configures for cleanup (off by default) and
   the BoardHydra ad link.

@@ -1,6 +1,6 @@
 # History, decisions and older notes
 
-Snapshot notes through 2026-12-24; verify current code and dates. See [entry wiki](../wiki.md). Do not preload; search
+Snapshot notes through 2026-12-28; verify current code and dates. See [entry wiki](../wiki.md). Do not preload; search
 this file when you need prior evidence or an older decision.
 
 ## Decisions and notes
@@ -15,6 +15,12 @@ this file when you need prior evidence or an older decision.
   committed first as its own commit.
 
 ## Changelog
+
+- **2026-12-28 (1.2.1, pre-release fixes)** — Corrected privacy and deletion copy in the seeded welcome note, landing
+  page and Settings: speech stays local, optional LLM cleanup and AI edits use only the provider the user configures,
+  delete moves a note to Trash, and the Whisper model downloads on first use. Added the MIT license, expanded
+  `.gitignore` for local agent/tool files and `dist-release/`, removed the private planning-board notes from public
+  docs, and updated `release-notes/v1.2.1.md` to match. No data migration.
 
 - **2026-12-26 (1.2.1, docs housekeeping)** — Version bumped to 1.2.1 for the documentation restructure (root
   `index.md` and `wiki.md`, topic notes in `reference/`, `.brainhydra` memory and hooks removed); no code or app
