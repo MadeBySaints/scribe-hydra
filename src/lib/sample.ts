@@ -38,7 +38,7 @@ export function seedNotes(): Note[] {
       "- Snippets expand a short phrase into a full block of text.\n" +
       "- Command mode rewrites a selection when you tell it what you want.\n" +
       "- The notetaker keeps meetings, then pulls out the summary, decisions and action items.\n\n" +
-      "Open Settings to add your own words, switch languages, or change the tone. Your notes stay on this device. In the desktop app, speech is transcribed here too. Optional AI cleanup and AI edits send text only to the provider you configure. Every feature is free.",
+      "Open Settings for words, language and tone. Notes and desktop speech stay local; optional AI cleanup and AI edits use only your chosen provider. Every feature is free.",
     createdAt: daysAgo(1, 9),
     updatedAt: daysAgo(0, 8),
     durationSec: 96,
