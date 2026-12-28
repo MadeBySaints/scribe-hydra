@@ -159,7 +159,7 @@ export function SettingsModal({ open, onClose, onToast }: SettingsModalProps) {
                 </select>
                 <span className="small">
                   {isDesktopApp()
-                    ? "Speech runs on this machine with the bundled Whisper model."
+                    ? "Speech runs on this machine with a local Whisper model. It downloads once on first use, then works offline."
                     : "Speech recognition is handled by your browser."}
                 </span>
               </div>

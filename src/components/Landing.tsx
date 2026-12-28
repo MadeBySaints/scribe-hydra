@@ -494,8 +494,9 @@ export function Landing({ onStart }: LandingProps) {
               <p className="eyebrow">Privacy</p>
               <h2 className="section-title">Your notes are yours. Full stop.</h2>
               <p className="section-lede">
-                No account, no third-party ads, no tracking pixels. Cleanup, summaries and searches run on this device,
-                and your notes live on this device.
+                No account, no third-party ads, no tracking pixels. Filler removal, dictionary, snippets, summaries and
+                searches run on this device, and your notes stay here too. Optional AI cleanup and AI edits use only the
+                provider you configure.
               </p>
             </div>
             <div className="feature-grid">
@@ -510,15 +511,21 @@ export function Landing({ onStart }: LandingProps) {
                 <span className="feature-icon">
                   <Icon name="shield" />
                 </span>
-                <h3>Cleanup stays local</h3>
-                <p>Filler removal, corrections, lists, dictionary and summaries all run on your machine.</p>
+                <h3>Local by default</h3>
+                <p>
+                  Filler removal, corrections, lists, dictionary and summaries run on your machine. Optional AI cleanup
+                  and AI edits use only the provider you configure.
+                </p>
               </article>
               <article className="feature">
                 <span className="feature-icon">
                   <Icon name="trash" />
                 </span>
                 <h3>Delete anything</h3>
-                <p>One click removes a note for good. Clear the workspace any time from Settings.</p>
+                <p>
+                  Delete moves a note to Trash with Undo. Restore it, or delete it for good from Trash; Settings can
+                  empty the Trash.
+                </p>
               </article>
               <article className="feature">
                 <span className="feature-icon">
@@ -616,7 +623,8 @@ export function Landing({ onStart }: LandingProps) {
                 <p>
                   The desktop app transcribes audio on the machine with Whisper: nothing is uploaded and the audio is
                   not stored. The browser build uses your browser’s speech engine, which in Chrome means audio goes to
-                  Google’s speech service. Either way, cleanup, dictionary, snippets and summaries run locally.
+                  Google’s speech service. Either way, filler removal, dictionary, snippets and summaries run locally.
+                  Optional AI cleanup and AI edits use only the provider you configure.
                 </p>
               </details>
               <details>
