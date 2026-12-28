@@ -22,5 +22,18 @@ history.json
 .idea/
 
 AGENTS.local.md
+CLAUDE.local.md
+*.local.md
+
+# Local agent and tool state
+.claude/
+.agents/
+.brainhydra/
+.mcp.json
+.freebuff/
+
+# Release scratch output
+dist-release/
+
 # Speech runtime files copied from node_modules at build time
 public/ort/
